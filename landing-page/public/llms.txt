@@ -10,6 +10,7 @@ French is the main language; every page has an English version.
 - [Hydravia (English)](https://www.hydravia.app/en): the same page in English
 - [Politique de confidentialité](https://www.hydravia.app/privacy) / [Privacy Policy](https://www.hydravia.app/en/privacy): what data is used and where it goes
 - [Conditions d'utilisation](https://www.hydravia.app/terms) / [Terms of Use](https://www.hydravia.app/en/terms): subscriptions, trial, governing law (Swiss)
+- [Hydravia on the App Store](https://apps.apple.com/app/id6821415336): download the app (free)
 
 ## Key facts
 

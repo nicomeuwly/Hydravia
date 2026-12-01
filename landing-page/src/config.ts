@@ -36,17 +36,17 @@ export const CONTACT_EMAIL = 'contact@hydravia.app';
 export const HAS_CONTACT_EMAIL = !CONTACT_EMAIL.startsWith('[');
 
 /**
- * App Store listing URL. Unknown until the app is first submitted, so the
- * download buttons render as disabled until this is set — better than a
- * confident-looking link that 404s.
+ * The app's numeric App Store id. Safari on iPhone shows its "Open in App
+ * Store" banner for it.
  */
-export const APP_STORE_URL = '';
+export const APP_STORE_ID = '6821415336';
 
 /**
- * The app's numeric App Store id (the digits after "id" in APP_STORE_URL).
- * Once set, Safari on iPhone shows its "Open in App Store" banner.
+ * App Store listing URL, without a country: Apple sends each visitor to
+ * their own storefront. Emptying it turns the download buttons back into
+ * greyed "Coming soon" ones.
  */
-export const APP_STORE_ID = '';
+export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
 /**
  * Prices as numbers, for the structured data search engines read. They must

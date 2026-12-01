@@ -28,7 +28,7 @@ npm run build && grep -r "À COMPLÉTER" dist/   # must return nothing
 | `LEGAL_ADDRESS` | Required of an App Store publisher |
 | `LEGAL_JURISDICTION` | Governing law in the terms |
 | `CONTACT_EMAIL` | Apple requires a working support contact; GDPR requires a reachable address for data requests |
-| `APP_STORE_URL` | Empty until first submission — see below |
+| `APP_STORE_ID` / `APP_STORE_URL` | The live listing (set since the 1 December 2026 release) |
 
 The site is served from `www.hydravia.app` (`hydravia.app` redirects to it).
 If that host changes, update **`site`** in [`astro.config.mjs`](astro.config.mjs),
@@ -38,9 +38,8 @@ the sitemap, which must name the host that actually serves the pages.
 
 ### The download buttons
 
-While `APP_STORE_URL` is empty the CTA renders as a dimmed, non-clickable
-`<span>` rather than a dead link. Set the real URL and it becomes a link
-everywhere automatically.
+The CTAs link to the App Store listing. Emptying `APP_STORE_URL` turns them
+back into a dimmed, non-clickable `<span>` with a "Coming soon" badge.
 
 ## Content
 
