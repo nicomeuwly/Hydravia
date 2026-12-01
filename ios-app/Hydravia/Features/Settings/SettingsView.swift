@@ -37,13 +37,19 @@ struct SettingsView: View {
 
     #if DEBUG
     /// Past days with varied intake, for testing the week pager and for
-    /// screenshots. Today is left alone.
+    /// screenshots: the last 12 days reach the goal (a 12-day streak), the
+    /// day before falls short, older days vary. Today is left alone.
     private func seedSampleHistory() {
         let calendar = Calendar.autoupdatingCurrent
         let goal = settings.dailyGoalMl
         for daysAgo in 1...35 {
             guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: .now) else { continue }
-            let target = Int(Double(goal) * Double.random(in: 0.45...1.25))
+            let share = switch daysAgo {
+            case ...12: Double.random(in: 1.02...1.3)
+            case 13: 0.6
+            default: Double.random(in: 0.45...1.25)
+            }
+            let target = Int(Double(goal) * share)
             var poured = 0
             var hour = 8
             while poured < target, hour < 22 {
