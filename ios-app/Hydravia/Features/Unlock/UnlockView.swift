@@ -22,6 +22,9 @@ struct UnlockView: View {
     @State private var feeling = Feeling.fine
     @State private var dose = 0
     @State private var shownDose = 0
+    /// The user moved the dose with − / +: the weather landing late must
+    /// not overwrite their choice.
+    @State private var doseAdjusted = false
     @State private var temperature: Double?
     @State private var physics = WaterPhysics()
     @State private var saveFailures = 0
@@ -88,7 +91,7 @@ struct UnlockView: View {
         }
         .onChange(of: temperature) {
             // The weather can land after the answer: keep the dose honest.
-            guard stage == .dose else { return }
+            guard stage == .dose, !doseAdjusted else { return }
             let updated = computeDose(for: feeling)
             if updated != dose {
                 dose = updated
@@ -183,23 +186,41 @@ struct UnlockView: View {
                 .kerning(1.8)
                 .foregroundStyle(.white.opacity(0.75))
 
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(verbatim: settings.unitSystem.volumeNumber(ml: shownDose))
-                    .font(.brand(.bold, size: 96, relativeTo: .largeTitle))
-                    .kerning(-4)
-                    .foregroundStyle(.white)
-                    .contentTransition(.numericText(value: Double(shownDose)))
-                Text(verbatim: settings.unitSystem.volumeSymbol)
-                    .font(.brand(.regular, size: 30, relativeTo: .title))
-                    .foregroundStyle(.white.opacity(0.78))
+            // The suggested dose, which the user can move: they drink what
+            // they drink, and any amount unlocks.
+            HStack(spacing: Spacing.sm) {
+                doseButton("minus", steps: -1, label: .commonDecrease)
+                    .disabled(dose <= doseRange.lowerBound)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(verbatim: settings.unitSystem.volumeNumber(ml: shownDose))
+                        .font(.brand(.bold, size: 96, relativeTo: .largeTitle))
+                        .kerning(-4)
+                        .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(shownDose)))
+                    Text(verbatim: settings.unitSystem.volumeSymbol)
+                        .font(.brand(.regular, size: 30, relativeTo: .title))
+                        .foregroundStyle(.white.opacity(0.78))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(maxWidth: .infinity)
+                // The final dose, not the count-up frame VoiceOver happens to catch.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(.unlockDoseLabel))
+                .accessibilityValue(Text(verbatim: settings.unitSystem.volume(ml: dose)))
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: adjustDose(1)
+                    case .decrement: adjustDose(-1)
+                    @unknown default: break
+                    }
+                }
+                .accessibilityFocused($stageFocused)
+                doseButton("plus", steps: 1, label: .commonIncrease)
+                    .disabled(dose >= doseRange.upperBound)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.4)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            // The final dose, not the count-up frame VoiceOver happens to catch.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: settings.unitSystem.volume(ml: dose)))
-            .accessibilityFocused($stageFocused)
+            .sensoryFeedback(.selection, trigger: dose) { _, _ in doseAdjusted }
 
             if saveFailures > 0 {
                 Label { Text(.unlockSaveFailed) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
@@ -212,11 +233,15 @@ struct UnlockView: View {
                 .font(.brand(.regular, size: 15, relativeTo: .body))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.75))
+            // "Just what you need": no longer true once the user moved it.
                 .frame(maxWidth: 260)
             Spacer()
 
             VStack(spacing: Spacing.xs) {
                 Button(action: drink) {
+                .opacity(doseAdjusted ? 0 : 1)
+                .accessibilityHidden(doseAdjusted)
+                .animation(Motion.base, value: doseAdjusted)
                     Label {
                         Text(.unlockDrank)
                     } icon: {
@@ -239,6 +264,24 @@ struct UnlockView: View {
         VStack(spacing: 14) {
             Image(systemName: "checkmark")
                 .font(.system(size: 32, weight: .bold))
+    private func doseButton(_ symbol: String, steps: Int, label: LocalizedStringResource) -> some View {
+        Button { adjustDose(steps) } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .glassEffect(.clear.tint(.white.opacity(0.16)), in: .circle)
+                .opacity(isEnabledFor(steps) ? 1 : 0.35)
+        }
+        .buttonStyle(PressableStyle(scale: 0.9))
+        .buttonRepeatBehavior(.enabled)
+        .accessibilityLabel(Text(label))
+    }
+
+    private func isEnabledFor(_ steps: Int) -> Bool {
+        steps < 0 ? dose > doseRange.lowerBound : dose < doseRange.upperBound
+    }
+
                 .foregroundStyle(.white)
                 .frame(width: 76, height: 76)
                 .glassEffect(.clear.tint(.white.opacity(0.16)), in: .circle)
@@ -289,6 +332,33 @@ struct UnlockView: View {
         let now = Date.now
         let window = settings.settings.window
         return Dose.ml(for: DoseInput(
+    /// 50 ml a step, landing on a multiple of 50 (230 goes to 250 or 200),
+    /// or one fluid ounce in imperial. Never below a few sips, never past
+    /// what the add sheet accepts.
+    private func adjustDose(_ steps: Int) {
+        let units = settings.unitSystem
+        let next: Int
+        switch units {
+        case .metric:
+            let step = Self.doseStepMl
+            next = steps > 0 ? (dose / step + steps) * step : ((dose - 1) / step + 1 + steps) * step
+        case .imperial:
+            next = units.stepped(ml: dose, by: steps, metricStep: Self.doseStepMl)
+        }
+        let clamped = min(max(next, doseRange.lowerBound), doseRange.upperBound)
+        guard clamped != dose else { return }
+        doseAdjusted = true
+        dose = clamped
+        withAnimation(reduceMotion ? nil : Motion.count) { shownDose = clamped }
+    }
+
+    private static let doseStepMl = 50
+
+    /// A few sips at least, never past what the add sheet accepts.
+    private var doseRange: ClosedRange<Int> {
+        (settings.unitSystem == .metric ? Self.doseStepMl : UnitSystem.ml(fromFluidOunces: 2))...AddWaterSheet.maxCustomMl
+    }
+
             goalMl: settings.dailyGoalMl,
             drunkMl: hydration.todayTotalMl,
             now: now,

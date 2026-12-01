@@ -36,6 +36,7 @@ nonisolated enum Blocker {
         static let wakeMinute = "blocker.wakeMinute.v1"
         static let sleepMinute = "blocker.sleepMinute.v1"
         static let unlockedUntil = "blocker.unlockedUntil.v1"
+        static let shieldRaisedAt = "blocker.shieldRaisedAt.v1"
         static let progress = "blocker.progress.v1"
         static let proUntil = "blocker.proUntil.v1"
         static let hasPro = "blocker.hasPro.v1"
@@ -175,6 +176,14 @@ nonisolated enum Blocker {
         set { defaults?.set(newValue, forKey: Key.unlockedUntil) }
     }
 
+    /// When the shield standing now went up (set by whichever process
+    /// raised it, cleared when it comes down). Nil while it's down, and for
+    /// a shield raised before this was recorded.
+    static var shieldRaisedAt: Date? {
+        get { defaults?.object(forKey: Key.shieldRaisedAt) as? Date }
+        set { defaults?.set(newValue, forKey: Key.shieldRaisedAt) }
+    }
+
     /// When today's goal was last seen reached (by the app or a widget
     /// pour). Nil once a raised goal or a deleted glass puts it out of reach.
     static var goalReachedOn: Date? {
@@ -276,6 +285,8 @@ nonisolated enum Blocker {
     }
 
     static func raiseShield(at date: Date = .now) {
+        // Raising is repeated on every refresh: only the first one counts.
+        if !isShieldUp { shieldRaisedAt = date }
         let tokens = shieldedTokens(at: date)
         let store = store
         store.shield.applications = tokens.applications.isEmpty ? nil : capped(tokens.applications)
@@ -310,6 +321,7 @@ nonisolated enum Blocker {
 
     static func lowerShield() {
         store.clearAllSettings()
+        shieldRaisedAt = nil
     }
 
     // MARK: Monitoring

@@ -135,6 +135,8 @@ final class BlockerService {
     @ObservationIgnored private var scheduled: String?
     @ObservationIgnored private let logger = Logger(subsystem: "com.nicomeuwly.hydravia", category: "Blocker")
     @ObservationIgnored private var statusUpdates: AnyCancellable?
+    /// When the app last revoked access (see `readAuthorization`).
+    @ObservationIgnored private var revokedAt: Date?
 
     init() {
         let status = Self.read(AuthorizationCenter.shared.authorizationStatus)
@@ -168,6 +170,12 @@ final class BlockerService {
     private func readAuthorization(_ status: AuthorizationStatus = AuthorizationCenter.shared.authorizationStatus) -> Bool {
         let value = Self.read(status)
         guard value != authorization, !(value == .notDetermined && authorization == .granted) else { return false }
+        // A late `.approved` still in flight from before a revoke must not
+        // turn the switch back on.
+        if value == .granted, authorization == .notDetermined, let revokedAt,
+           Date.now.timeIntervalSince(revokedAt) < 5 {
+            return false
+        }
         authorization = value
         return true
     }
@@ -181,14 +189,28 @@ final class BlockerService {
     }
 
     /// Shows the system's Screen Time prompt (Face ID / passcode).
+    ///
+    /// The request returning without an error IS the approval: the status
+    /// property only catches up a moment later, so reading it right away
+    /// reported a refusal the user had just approved (the "access denied"
+    /// alert after re-enabling the lock).
     @discardableResult
     func requestAuthorization() async -> Bool {
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+            authorization = .granted
         } catch {
             logger.error("Screen Time authorization failed: \(error.localizedDescription, privacy: .public)")
+            // A cancelled prompt is not a refusal: the switch just stays
+            // off. Anything else (restricted, unavailable) can't be granted
+            // from here: the alert says where to look. The status property
+            // lags, so it isn't read here.
+            if case FamilyControlsError.authorizationCanceled = error {
+                authorization = .notDetermined
+            } else {
+                authorization = .denied
+            }
         }
-        authorization = Self.read(AuthorizationCenter.shared.authorizationStatus)
         apply()
         return authorization == .granted
     }
@@ -196,17 +218,34 @@ final class BlockerService {
     /// Turns the lock off from the app (iOS Settings has no switch for it
     /// on the app's page). Screen Time lowers any shield itself.
     func revokeAuthorization() async {
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            AuthorizationCenter.shared.revokeAuthorization { result in
+        if await Self.revoke() {
+            // Same lag as `requestAuthorization`: the status property may
+            // still read `.approved` right after the revoke.
+            authorization = .notDetermined
+            revokedAt = .now
+        } else {
+            authorization = Self.read(AuthorizationCenter.shared.authorizationStatus)
+        }
+        apply()
+    }
+
+    /// FamilyControls calls the revoke's completion on a background queue.
+    /// Written inside this MainActor class, the closure was MainActor
+    /// isolated, and Swift 6's runtime check crashed the app the moment
+    /// FamilyControls called it (switching the lock off in Settings).
+    /// Nonisolated, the closure runs where it's called.
+    private nonisolated static func revoke() async -> Bool {
+        await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            AuthorizationCenter.shared.revokeAuthorization { @Sendable result in
                 if case .failure(let error) = result {
                     Logger(subsystem: "com.nicomeuwly.hydravia", category: "Blocker")
                         .error("Screen Time revoke failed: \(error.localizedDescription, privacy: .public)")
+                    done.resume(returning: false)
+                } else {
+                    done.resume(returning: true)
                 }
-                done.resume()
             }
         }
-        authorization = Self.read(AuthorizationCenter.shared.authorizationStatus)
-        apply()
     }
 
     func setSelection(_ newValue: FamilyActivitySelection) {
@@ -249,10 +288,25 @@ final class BlockerService {
     }
 
     /// A glass logged without the ritual (by hand, from the watch or a
-    /// widget) just before the reminder that ends the running unlock answers
-    /// that reminder: the break runs on to the next one, which still comes.
-    /// The notifications skip the same reminder (`ReminderPlan`). A shield
-    /// that is up stays up: only the ritual lifts it.
+    /// widget). With the shield up, drunk since it went up, it lifts it just
+    /// like the ritual (`PourUnlock`). Otherwise it may still answer the
+    /// reminder ending the running break (`extendUnlock`).
+    func answer(pourAt drinkAt: Date, window: ActiveWindow, now: Date = .now) {
+        let calendar = Calendar.autoupdatingCurrent
+        let wake = calendar.date(bySettingHour: window.wake.value / 60, minute: window.wake.value % 60,
+                                 second: 0, of: now) ?? now
+        if Blocker.isShieldUp,
+           PourUnlock.lifts(drinkAt: drinkAt, shieldRaisedAt: Blocker.shieldRaisedAt, now: now, wake: wake,
+                            lastBreakEnd: Blocker.unlockedUntil, trialUntil: Blocker.trialUntil) {
+            unlockAfterDrinking(window: window, now: now)
+        } else {
+            extendUnlock(window: window, drinkAt: drinkAt)
+        }
+    }
+
+    /// A glass logged just before the reminder that ends the running unlock
+    /// answers that reminder: the break runs on to the next one, which still
+    /// comes. The notifications skip the same reminder (`ReminderPlan`).
     func extendUnlock(window: ActiveWindow, drinkAt: Date) {
         guard let until = Blocker.unlockedUntil, Blocker.isUnlocked(at: .now), drinkAt < until else { return }
         let extended = Self.unlockEnd(window: window, drinkAt: drinkAt)

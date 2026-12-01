@@ -16,10 +16,8 @@ struct ScreenTimeSection: View {
             // Same shape as the notifications switch: it shows the real
             // permission, and flipping it asks iOS (or revokes).
             Toggle(isOn: accessBinding) {
-                Text(.settingsAppBlocking)
-                if blocker.authorization != .granted {
-                    Text(.settingsPermissionNeeded)
-                }
+                SettingsRow(Text(.settingsAppBlocking),
+                            subtitle: blocker.authorization == .granted ? nil : Text(.settingsPermissionNeeded))
             }
             .tint(Palette.accentCyan)
 
@@ -27,34 +25,24 @@ struct ScreenTimeSection: View {
                 Button {
                     isPicking = true
                 } label: {
-                    LabeledContent {
-                        if blocker.selectionCount == 0 {
-                            Text(.settingsChooseApps).foregroundStyle(Palette.primaryDark)
-                        } else {
-                            Text(selectionSummary)
-                        }
-                    } label: {
-                        Text(.settingsBlockedApps)
-                        if blocker.selectionCount == 0 {
-                            Text(.settingsNoAppsSelected)
-                        } else if blocker.needsAppChoice {
-                            Text(.blockerFreeLimitTitle)
-                        } else if blocker.freePlanLockedApp != nil {
-                            Text(.blockerFreeOneLocked)
-                        } else if blocker.needsSmallerSelection {
-                            Text(.blockerTooManyTitle)
+                    SettingsRow(Text(.settingsBlockedApps), subtitle: selectionStatus) {
+                        HStack(spacing: Spacing.sm) {
+                            SettingsValue(blocker.selectionCount == 0 ? Text(.settingsChooseApps)
+                                                                      : Text(verbatim: selectionSummary))
+                            SettingsAccessory(systemName: "chevron.right")
                         }
                     }
                 }
-                .tint(Palette.textPrimary)
 
                 // Several apps picked on the free plan: say which one the
                 // lock really covers.
                 if let app = blocker.freePlanLockedApp {
-                    LabeledContent {
-                        Label(app).labelStyle(.titleAndIcon)
-                    } label: {
-                        Text(.blockerFreeLockedApp)
+                    SettingsRow(Text(.blockerFreeLockedApp)) {
+                        Label(app)
+                            .labelStyle(.titleAndIcon)
+                            .font(.bodyRegular)
+                            .foregroundStyle(Palette.textSecondary)
+                            .lineLimit(1)
                     }
                 }
             }
@@ -96,27 +84,32 @@ struct ScreenTimeSection: View {
                 showsTrialStarted = blocker.trialUntil != nil
             }
         } label: {
-            // The same title + subtitle shape as the rows above.
-            LabeledContent {
-                Image(systemName: isRunning ? "stop.circle.fill" : "lock.fill")
-                    .foregroundStyle(availability == .available || isRunning ? Palette.primaryDark : Palette.textTertiary)
-                    .accessibilityHidden(true)
-            } label: {
-                Text(.settingsTryLock)
-                    .foregroundStyle(availability == .available || isRunning ? Palette.primaryDark : Palette.textTertiary)
-                if isRunning {
-                    Text(.settingsTryLockActive)
-                } else {
-                    switch availability {
-                    case .available: Text(.settingsTryLockHint)
-                    case .needsAccess: Text(.settingsTryLockNeedsAccess)
-                    case .needsApps: Text(.settingsTryLockNeedsApps)
-                    case .needsOneApp: Text(.settingsTryLockNeedsOneApp)
-                    }
-                }
+            SettingsRow(Text(.settingsTryLock), subtitle: trialStatus(availability, isRunning: isRunning)) {
+                SettingsAccessory(systemName: isRunning ? "stop.circle.fill" : "lock.fill")
             }
         }
         .disabled(availability != .available && !isRunning)
+    }
+
+    /// Under "Blocked apps": nothing picked yet, or what the plan does with
+    /// the pick.
+    private var selectionStatus: Text? {
+        if blocker.selectionCount == 0 { return Text(.settingsNoAppsSelected) }
+        if blocker.needsAppChoice { return Text(.blockerFreeLimitTitle) }
+        if blocker.freePlanLockedApp != nil { return Text(.blockerFreeOneLocked) }
+        if blocker.needsSmallerSelection { return Text(.blockerTooManyTitle) }
+        return nil
+    }
+
+    /// Under "Try the lock now": what it does, or what it still needs.
+    private func trialStatus(_ availability: LockTrial.Availability, isRunning: Bool) -> Text {
+        if isRunning { return Text(.settingsTryLockActive) }
+        switch availability {
+        case .available: return Text(.settingsTryLockHint)
+        case .needsAccess: return Text(.settingsTryLockNeedsAccess)
+        case .needsApps: return Text(.settingsTryLockNeedsApps)
+        case .needsOneApp: return Text(.settingsTryLockNeedsOneApp)
+        }
     }
 
     /// "13 categories", "92 apps", "2 categories, 4 apps and 1 website":
@@ -148,7 +141,9 @@ struct ScreenTimeSection: View {
         switch blocker.authorization {
         case .notDetermined:
             Task {
-                if await !blocker.requestAuthorization() { showsDenied = true }
+                // Only a real refusal gets the alert, not a cancelled prompt.
+                await blocker.requestAuthorization()
+                showsDenied = blocker.authorization == .denied
             }
         case .granted:
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

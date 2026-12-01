@@ -133,10 +133,12 @@ struct RootView: View {
             guard !Task.isCancelled else { return }
             blocker.sync(window: settings.settings.window, enabled: areRemindersEnabled, isPro: isPro,
                          notificationsUsable: notificationsUsable)
-            // A glass just before the reminder ending the current unlock
-            // answers it: no relock there, and no notification below.
+            // A glass logged while the shield is up (a widget pour, made
+            // while the app was closed) lifts it; one just before the
+            // reminder ending the current unlock answers that reminder: no
+            // relock there, and no notification below.
             if let lastDrink {
-                blocker.extendUnlock(window: settings.settings.window, drinkAt: lastDrink)
+                blocker.answer(pourAt: lastDrink, window: settings.settings.window)
             }
             await reminders?.reschedule(window: settings.settings.window, enabled: areRemindersEnabled,
                                         ritual: true, goalReachedToday: isGoalReachedToday, lastDrink: lastDrink)

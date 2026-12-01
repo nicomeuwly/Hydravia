@@ -92,16 +92,11 @@ struct SettingsView: View {
                             Text(.settingsUnits)
                         }
                     } label: {
-                        LabeledContent {
+                        SettingsRow(Text(.settingsUnits)) {
                             HStack(spacing: Spacing.sm) {
-                                unitPreferenceLabel(current.unitPreference)
-                                    .foregroundStyle(Palette.textSecondary)
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(Palette.textTertiary)
+                                SettingsValue(unitPreferenceLabel(current.unitPreference))
+                                SettingsAccessory(systemName: "chevron.up.chevron.down")
                             }
-                        } label: {
-                            Text(.settingsUnits).foregroundStyle(Palette.textPrimary)
                         }
                     }
                 } header: {
@@ -110,10 +105,8 @@ struct SettingsView: View {
 
                 Section {
                     Toggle(isOn: notificationsBinding) {
-                        Text(.settingsNotifications)
-                        if !notificationsBinding.wrappedValue {
-                            Text(.settingsNotificationsDenied)
-                        }
+                        SettingsRow(Text(.settingsNotifications),
+                                    subtitle: notificationsBinding.wrappedValue ? nil : Text(.settingsNotificationsDenied))
                     }
                     .tint(Palette.accentCyan)
                 } header: {
@@ -131,39 +124,30 @@ struct SettingsView: View {
                         } set: { _ in
                             location.requestOrOpenSettings()
                         }) {
-                            Text(.settingsLocationAccess)
-                            if location.status != .granted {
-                                Text(.settingsLocationDenied)
-                            }
+                            SettingsRow(Text(.settingsLocationAccess),
+                                        subtitle: location.status == .granted ? nil : Text(.settingsLocationDenied))
                         }
                         .tint(Palette.accentCyan)
 
                         if location.status == .granted {
-                            LabeledContent {
+                            SettingsRow(Text(.settingsCurrentWeather)) {
                                 switch weather {
                                 case .loading:
                                     ProgressView()
                                 case .known(let celsius):
                                     // °C or °F with the units chosen above.
-                                    Text(verbatim: units.temperature(celsius: celsius))
+                                    SettingsValue(verbatim: units.temperature(celsius: celsius))
                                 case .unavailable:
-                                    Text(verbatim: "–")
+                                    SettingsValue(verbatim: "–")
                                 }
-                            } label: {
-                                Text(.settingsCurrentWeather)
                             }
                         }
                     } else {
                         // Pro feature: the location is never asked for or
                         // read on the free plan; the row leads to the paywall.
                         Button { router.sheet = .paywall } label: {
-                            LabeledContent {
-                                Label { Text(verbatim: "Pro") } icon: { Image(systemName: "lock.fill") }
-                                    .font(.brand(.bold, size: 12, relativeTo: .caption))
-                                    .foregroundStyle(Palette.primaryDark)
-                            } label: {
-                                Text(.settingsWeatherDose).foregroundStyle(Palette.textPrimary)
-                                Text(.settingsWeatherProSub)
+                            SettingsRow(Text(.settingsWeatherDose), subtitle: Text(.settingsWeatherProSub)) {
+                                SettingsProBadge()
                             }
                         }
                     }
@@ -178,25 +162,22 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    LabeledContent {
-                        Text(store.hasLifetime ? .settingsPlanLifetime
-                             : store.hasPro ? .settingsPlanPremium : .settingsPlanFree)
-                    } label: {
-                        Text(.settingsPlan)
+                    SettingsRow(Text(.settingsPlan)) {
+                        SettingsValue(Text(store.hasLifetime ? .settingsPlanLifetime
+                                           : store.hasPro ? .settingsPlanPremium : .settingsPlanFree))
                     }
                     if store.hasLifetime {
                         // Bought once: no subscription to manage.
                     } else if store.hasPro {
                         Button { managesSubscription = true } label: {
-                            Text(.settingsManageSubscription).foregroundStyle(Palette.textPrimary)
+                            SettingsRow(Text(.settingsManageSubscription)) {
+                                SettingsAccessory(systemName: "chevron.right")
+                            }
                         }
                     } else {
                         Button { router.sheet = .paywall } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(.settingsGoPremium).foregroundStyle(Palette.primaryDark)
-                                Text(.settingsGoPremiumSub)
-                                    .font(.brandFootnote)
-                                    .foregroundStyle(Palette.textSecondary)
+                            SettingsRow(Text(.settingsGoPremium), subtitle: Text(.settingsGoPremiumSub)) {
+                                SettingsAccessory(systemName: "chevron.right")
                             }
                         }
                         Button {
@@ -206,10 +187,8 @@ struct SettingsView: View {
                                 isRestoring = false
                             }
                         } label: {
-                            LabeledContent {
+                            SettingsRow(Text(.paywallRestore)) {
                                 if isRestoring { ProgressView() }
-                            } label: {
-                                Text(.paywallRestore).foregroundStyle(Palette.textPrimary)
                             }
                         }
                         .disabled(isRestoring)
@@ -222,10 +201,11 @@ struct SettingsView: View {
                     Button(role: .destructive) {
                         confirmDelete = true
                     } label: {
-                        LabeledContent {
-                            Text(.settingsErase).foregroundStyle(Palette.error)
-                        } label: {
-                            Text(.settingsDeleteHistory).foregroundStyle(Palette.textPrimary)
+                        // The one coloured value: red says "this destroys".
+                        SettingsRow(Text(.settingsDeleteHistory)) {
+                            Text(.settingsErase)
+                                .font(.bodyRegular)
+                                .foregroundStyle(Palette.error)
                         }
                     }
                     // On the row itself, so the popover points at it.
@@ -250,10 +230,8 @@ struct SettingsView: View {
                 Section {
                     Link(destination: AppConfig.privacyURL) { linkRow(.settingsPrivacyPolicy) }
                     Link(destination: AppConfig.termsURL) { linkRow(.settingsTermsOfUse) }
-                    LabeledContent {
-                        Text(verbatim: Self.appVersion)
-                    } label: {
-                        Text(.settingsVersion)
+                    SettingsRow(Text(.settingsVersion)) {
+                        SettingsValue(verbatim: Self.appVersion)
                     }
                 } header: {
                     Text(.settingsSectionAbout)
@@ -360,17 +338,11 @@ struct SettingsView: View {
 
     private func row(_ label: LocalizedStringResource, value: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            LabeledContent {
+            SettingsRow(Text(label)) {
                 HStack(spacing: Spacing.sm) {
-                    Text(value)
-                        .foregroundStyle(Palette.textSecondary)
-                        .contentTransition(.numericText())
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Palette.textTertiary)
+                    SettingsValue(verbatim: value)
+                    SettingsAccessory(systemName: "chevron.right")
                 }
-            } label: {
-                Text(label).foregroundStyle(Palette.textPrimary)
             }
         }
     }
@@ -385,13 +357,8 @@ struct SettingsView: View {
 
     /// A page that opens in Safari.
     private func linkRow(_ label: LocalizedStringResource) -> some View {
-        LabeledContent {
-            Image(systemName: "arrow.up.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Palette.textTertiary)
-                .accessibilityHidden(true)
-        } label: {
-            Text(label).foregroundStyle(Palette.textPrimary)
+        SettingsRow(Text(label)) {
+            SettingsAccessory(systemName: "arrow.up.right")
         }
     }
 

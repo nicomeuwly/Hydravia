@@ -283,7 +283,7 @@ struct AddWaterSheet: View {
             return
         }
         do {
-            try WaterLog.addManual(ml, hydration: hydration, router: router, blocker: blocker, reminders: reminders)
+            try WaterLog.addManual(ml, window: settings.settings.window, hydration: hydration, router: router, blocker: blocker, reminders: reminders)
             // A one-off big bottle typed in doesn't become the one-tap amount.
             if ml <= Self.glassMl { lastAmountMl = ml }
             added += 1

@@ -111,7 +111,7 @@ struct QuickAddBar: View {
     private func pour() {
         let ml = amount
         // The store logs and rolls back on failure.
-        guard (try? WaterLog.addManual(ml, hydration: hydration, router: router,
+        guard (try? WaterLog.addManual(ml, window: settings.settings.window, hydration: hydration, router: router,
                                        blocker: blocker, reminders: reminders)) != nil
         else { return }
         pours += 1

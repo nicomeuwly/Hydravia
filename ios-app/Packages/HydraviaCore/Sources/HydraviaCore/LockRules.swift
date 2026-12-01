@@ -84,3 +84,32 @@ public enum LockTrial {
         return date < until && until.timeIntervalSince(date) <= duration
     }
 }
+
+/// A glass logged without the ritual (by hand, from the watch or a widget)
+/// answers the lock just like the ritual: drinking is what counts, not the
+/// screen it was logged on, and the user knows what they drank better than
+/// the suggested dose. Only a glass drunk before the shield went up
+/// doesn't: that one answered an earlier reminder.
+public enum PourUnlock {
+    /// Whether a glass drunk at `drinkAt` lifts the shield standing at
+    /// `now`, which went up at `shieldRaisedAt`.
+    ///
+    /// A shield raised before that moment was recorded falls back on an
+    /// estimate: when "Try the lock now" started, else when the last earned
+    /// break ran out (if that was today, after `wake`), else at `wake`. The
+    /// estimate is wrong for a lock turned on during the day, hence the
+    /// recorded moment.
+    public static func lifts(drinkAt: Date, shieldRaisedAt: Date?, now: Date, wake: Date, lastBreakEnd: Date?,
+                             trialUntil: Date?) -> Bool {
+        if let shieldRaisedAt { return drinkAt >= shieldRaisedAt }
+        let rose: Date
+        if LockTrial.isActive(until: trialUntil, at: now), let trialUntil {
+            rose = trialUntil.addingTimeInterval(-LockTrial.duration)
+        } else if let end = lastBreakEnd, end > wake, end <= now {
+            rose = end
+        } else {
+            rose = wake
+        }
+        return drinkAt >= rose
+    }
+}

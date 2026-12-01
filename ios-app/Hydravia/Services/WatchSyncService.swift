@@ -93,11 +93,12 @@ final class WatchSyncService: NSObject {
         }
         // The app may be in the background (woken by the watch): what
         // RootView does on a drink is done here too. The shield follows the
-        // goal, and a goal reached drops today's reminders. A pour just
-        // before a reminder answers it: no notification, no relock there.
+        // goal, and a goal reached drops today's reminders. A pour lifts a
+        // shield that is up, like the ritual; one just before a reminder
+        // answers it: no notification, no relock there.
         let goal = settings.dailyGoalMl
         let window = settings.settings.window
-        blocker.extendUnlock(window: window, drinkAt: pour.createdAt)
+        blocker.answer(pourAt: pour.createdAt, window: window)
         blocker.shareProgress(
             consumedMl: hydration.todayTotalMl,
             goalMl: goal,
