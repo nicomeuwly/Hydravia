@@ -52,7 +52,8 @@ final class WatchSyncService: NSObject {
             day: hydration.today,
             consumedMl: hydration.todayTotalMl,
             streak: Streak.current(hydration.streakTotals, goalMl: state.goalMl, today: hydration.today),
-            countedPours: Array(counted.keys)
+            countedPours: Array(counted.keys),
+            previousDaysMl: WatchSnapshot.previousDaysMl(before: hydration.today, totals: hydration.recentTotals)
         )
     }
 

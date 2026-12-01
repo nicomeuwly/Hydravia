@@ -57,4 +57,44 @@ struct WatchSnapshotTests {
         local.save(to: defaults)
         #expect(WatchLocalState.load(from: defaults) == local)
     }
+
+    @Test func theWeekEndsTodayAndShiftsWithAStaleSnapshot() {
+        var value = snapshot(consumed: 1200)
+        value.previousDaysMl = [100, 200, 300, 400, 500, 600]
+        let local = WatchLocalState(snapshot: value)
+        let today = LocalDay(date(10), calendar: calendar)
+        #expect(local.week(at: date(10), calendar: calendar).map(\.totalMl) == [100, 200, 300, 400, 500, 600, 1200])
+        #expect(local.week(at: date(10), calendar: calendar).last?.day == today)
+        // Seen the next day, before the iPhone sent anything new: yesterday
+        // is the snapshot's day, today starts empty.
+        let tomorrow = date(10).addingTimeInterval(24 * 3600)
+        #expect(local.week(at: tomorrow, calendar: calendar).map(\.totalMl) == [200, 300, 400, 500, 600, 1200, 0])
+    }
+
+    @Test func anIPhoneWithoutTheWeekLeavesThePastEmpty() {
+        let local = WatchLocalState(snapshot: snapshot(consumed: 900))
+        #expect(local.week(at: date(10), calendar: calendar).map(\.totalMl) == [0, 0, 0, 0, 0, 0, 900])
+    }
+
+    @Test func theStreakCountsTodayOnceReached() {
+        // The snapshot's streak is 3, today excluded.
+        #expect(WatchLocalState(snapshot: snapshot(consumed: 1500)).streak(at: date(10), calendar: calendar) == 3)
+        #expect(WatchLocalState(snapshot: snapshot(consumed: 2000)).streak(at: date(10), calendar: calendar) == 4)
+        #expect(WatchLocalState().streak(at: date(10), calendar: calendar) == 0)
+    }
+
+    @Test func aStaleSnapshotCarriesOrBreaksTheStreak() {
+        let tomorrow = date(10).addingTimeInterval(24 * 3600)
+        #expect(WatchLocalState(snapshot: snapshot(consumed: 2000)).streak(at: tomorrow, calendar: calendar) == 4)
+        #expect(WatchLocalState(snapshot: snapshot(consumed: 1500)).streak(at: tomorrow, calendar: calendar) == 0)
+        let later = date(10).addingTimeInterval(3 * 24 * 3600)
+        #expect(WatchLocalState(snapshot: snapshot(consumed: 2000)).streak(at: later, calendar: calendar) == 0)
+    }
+
+    @Test func previousDaysAreFilledFromTotals() {
+        let today = LocalDay(year: 2026, month: 11, day: 5)
+        let totals = [DayTotal(day: today.adding(days: -1), totalMl: 1500), DayTotal(day: today.adding(days: -6), totalMl: 800),
+                      DayTotal(day: today, totalMl: 300)]
+        #expect(WatchSnapshot.previousDaysMl(before: today, totals: totals) == [800, 0, 0, 0, 0, 1500])
+    }
 }

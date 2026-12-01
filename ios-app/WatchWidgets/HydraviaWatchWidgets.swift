@@ -74,26 +74,45 @@ struct ComplicationView: View {
     private var fill: Double { min(max(entry.progress, 0), 1) }
     private static let tint = Color(.sRGB, red: 0.373, green: 0.784, blue: 0.851)
 
+    /// Today's amount, a number alone (the unit sits on the gauge): it has
+    /// to fit the middle of a ring or a corner.
+    private var amount: some View {
+        Text(verbatim: entry.units.volumeNumber(ml: entry.consumedMl))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+    }
+
     var body: some View {
         switch family {
         case .accessoryCircular:
+            // A ring that fills, today's amount in the middle.
             Gauge(value: fill) {
                 Image(systemName: "drop.fill")
             } currentValueLabel: {
-                Text(fill, format: .percent.precision(.fractionLength(0)))
+                amount
             }
             .gaugeStyle(.accessoryCircularCapacity)
             .tint(Self.tint)
         case .accessoryCorner:
-            Image(systemName: entry.goalReached ? "checkmark" : "drop.fill")
-                .font(.title3.weight(.semibold))
+            // Today's amount in the corner, and along the bezel a bar that
+            // fills: the default gauge style there only moves a dot along an
+            // empty arc. WatchOS turns both to read from the corner the
+            // complication sits in.
+            amount
+                .font(.system(size: 20, weight: .semibold, design: .rounded))
                 .widgetAccentable()
                 .widgetLabel {
                     Gauge(value: fill) {
                         Text(verbatim: "")
                     } currentValueLabel: {
-                        Text(entry.units.volumeNumber(ml: entry.consumedMl))
+                        Text(verbatim: "")
+                    } minimumValueLabel: {
+                        Text(verbatim: "")
+                    } maximumValueLabel: {
+                        Text(verbatim: entry.units.volumeSymbol)
                     }
+                    .gaugeStyle(.accessoryLinearCapacity)
                     .tint(Self.tint)
                 }
         case .accessoryInline:

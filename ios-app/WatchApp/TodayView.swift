@@ -2,11 +2,14 @@ import HydraviaCore
 import HydraviaData
 import SwiftUI
 
-/// The watch's screen, in two vertical pages: today's water as a ring with
-/// the next reminder, then (with Pro) the favourite amounts to pour in one
-/// tap, or why there's nothing to tap.
+/// The watch's screen, in three vertical pages: today's water filling the
+/// screen like a glass, then (with Pro) the amount to add, chosen with the
+/// Digital Crown or a slide, and the last seven days.
 struct TodayView: View {
     @Environment(WatchModel.self) private var model
+    @State private var page = Page.glass
+
+    enum Page: Hashable { case glass, pour, week }
 
     var body: some View {
         NavigationStack {
@@ -16,9 +19,13 @@ struct TodayView: View {
                 // Before the iPhone's first numbers, the goal would be a
                 // made-up one: only the way to set things up.
                 if model.hasSnapshot {
-                    TabView {
-                        ringPage(now: context.date)
-                        actionPage(now: context.date)
+                    TabView(selection: $page) {
+                        GlassPage(local: model.local, now: context.date, isActive: page == .glass)
+                            .tag(Page.glass)
+                        pourPage(now: context.date)
+                            .tag(Page.pour)
+                        WeekPage(local: model.local, now: context.date, isActive: page == .week)
+                            .tag(Page.week)
                     }
                     .tabViewStyle(.verticalPage)
                 } else {
@@ -33,103 +40,82 @@ struct TodayView: View {
         }
     }
 
-    private func ringPage(now: Date) -> some View {
-        VStack(spacing: 10) {
-            ProgressRing(
-                progress: model.local.progress(at: now),
-                consumedMl: model.local.todayMl(at: now),
-                goalMl: model.local.state.goalMl,
-                units: model.local.state.unitSystem
-            )
-            .frame(maxHeight: .infinity)
-            StatusLine(local: model.local, now: now)
-        }
-        // Clear of the title, which sits over the page's top.
-        .padding(.top, 14)
-        .padding(.horizontal, 4)
-    }
-
-    private func actionPage(now: Date) -> some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                // The count stays in sight while pouring.
-                Text(.watchTotal(model.local.state.unitSystem.volumeNumber(ml: model.local.todayMl(at: now)),
-                                 model.local.state.unitSystem.volume(ml: model.local.state.goalMl)))
-                    .font(.brand(.bold, size: 17, relativeTo: .headline))
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(model.local.todayMl(at: now))))
-                    .animation(.snappy, value: model.local.todayMl(at: now))
-                    .frame(maxWidth: .infinity)
-                if model.hasPro {
-                    PourButtons(amounts: model.favoritesMl, units: model.local.state.unitSystem) { model.pour($0) }
-                } else {
-                    Note(icon: "lock.fill", title: Text(.watchProTitle), detail: Text(.watchProBody))
-                }
+    @ViewBuilder
+    private func pourPage(now: Date) -> some View {
+        if model.hasPro {
+            PourPage(local: model.local, now: now, favoritesMl: model.favoritesMl, isActive: page == .pour) { ml in
+                // Counted at once; the glass page, already built, springs
+                // its water up while it slides into view.
+                model.pour(ml)
+                withAnimation(.snappy) { page = .glass }
             }
-            .padding(.top, 4)
-            .padding(.horizontal, 4)
+        } else {
+            ScrollView {
+                Note(icon: "lock.fill", title: Text(.watchProTitle), detail: Text(.watchProBody))
+                    .padding(.top, 8)
+                    .padding(.horizontal, 4)
+            }
         }
     }
 }
 
-/// Today's water against the goal.
-private struct ProgressRing: View {
-    let progress: Double
-    let consumedMl: Int
-    let goalMl: Int
-    let units: UnitSystem
-
-    private var reached: Bool { consumedMl >= goalMl }
-
-    private static let lineWidth: CGFloat = 11
+/// Today's water, the screen filled to match, with the next reminder.
+private struct GlassPage: View {
+    let local: WatchLocalState
+    let now: Date
+    let isActive: Bool
 
     var body: some View {
-        // Square, so the ring is as wide as it is tall, and the numbers are
-        // kept inside it (they used to run under the stroke).
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            ring(side: side)
-                .frame(width: side, height: side)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        let consumed = local.todayMl(at: now)
+        let goal = local.state.goalMl
+        let units = local.state.unitSystem
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Amount(ml: consumed, units: units, size: 52)
+            Text(.watchGoalOf(units.volume(ml: goal)))
+                .font(.brand(.semiBold, size: 15, relativeTo: .headline))
+                .foregroundStyle(.white.opacity(0.8))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            StatusLine(local: local, now: now)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(.watchProgressLabel(units.volume(ml: consumedMl), units.volume(ml: goalMl))))
+        .padding(.horizontal, 6)
+        .padding(.bottom, 4)
+        .shadow(color: WatchPalette.waterDeep.opacity(0.6), radius: 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Water(level: Water.level(progress: local.progress(at: now)),
+                  bubbles: local.isGoalReached(at: now), isActive: isActive)
+                .ignoresSafeArea()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(.watchProgressLabel(units.volume(ml: consumed), units.volume(ml: goal))))
     }
+}
 
-    private func ring(side: CGFloat) -> some View {
-        ZStack {
-            Circle().stroke(WatchPalette.track, lineWidth: Self.lineWidth)
-            Circle()
-                .trim(from: 0, to: max(0.001, min(progress, 1)))
-                .stroke(
-                    AngularGradient(colors: [WatchPalette.secondaryBlue, WatchPalette.foam], center: .center,
-                                    startAngle: .degrees(0), endAngle: .degrees(360 * max(progress, 0.05))),
-                    style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .animation(.spring(duration: 0.6), value: progress)
+/// An amount, its number big and its unit small, kept on one line whatever
+/// its length: the number shrinks before it would run off the screen.
+struct Amount: View {
+    let ml: Int
+    let units: UnitSystem
+    let size: CGFloat
+    var sign = ""
 
-            VStack(spacing: 0) {
-                Image(systemName: reached ? "checkmark.circle.fill" : "drop.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(WatchPalette.foam)
-                    .contentTransition(.symbolEffect(.replace))
-                Text(units.volumeNumber(ml: consumedMl))
-                    .font(.brand(.bold, size: 30, relativeTo: .title))
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: units.displayVolume(ml: consumedMl)))
-                    .animation(.snappy, value: consumedMl)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text(.watchOfGoal(units.volume(ml: goalMl)))
-                    .font(.brand(.semiBold, size: 13, relativeTo: .caption))
-                    .foregroundStyle(.secondary)
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
-            }
-            // The widest line that fits inside the stroke, with a margin.
-            .frame(width: (side - 2 * Self.lineWidth) * 0.8)
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(verbatim: sign + units.volumeNumber(ml: ml))
+                .font(.brand(.bold, size: size, relativeTo: .largeTitle))
+                .monospacedDigit()
+                .contentTransition(.numericText(value: units.displayVolume(ml: ml)))
+            Text(verbatim: units.volumeSymbol)
+                .font(.brand(.semiBold, size: size * 0.36, relativeTo: .headline))
+                .foregroundStyle(.white.opacity(0.85))
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.4)
+        .foregroundStyle(.white)
+        .animation(.snappy, value: ml)
     }
 }
 
@@ -140,11 +126,18 @@ private struct StatusLine: View {
 
     var body: some View {
         if let text {
-            text
-                .font(.brand(.semiBold, size: 14, relativeTo: .footnote))
-                .foregroundStyle(local.isGoalReached(at: now) ? WatchPalette.foam : .secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+            Label {
+                text
+            } icon: {
+                Image(systemName: local.isGoalReached(at: now) ? "checkmark.circle.fill" : "bell.fill")
+            }
+            .labelStyle(.titleAndIcon)
+            .font(.brand(.semiBold, size: 13, relativeTo: .footnote))
+            .foregroundStyle(.white)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -161,47 +154,8 @@ private struct StatusLine: View {
     }
 }
 
-/// The favourite amounts, one tap each.
-private struct PourButtons: View {
-    let amounts: [Int]
-    let units: UnitSystem
-    let pour: (Int) -> Void
-
-    var body: some View {
-        VStack(spacing: 6) {
-            ForEach(amounts, id: \.self) { ml in
-                Button { pour(ml) } label: {
-                    Label {
-                        Text(.watchAdd(units.volume(ml: ml)))
-                    } icon: {
-                        Image(systemName: "drop.fill")
-                    }
-                    .font(.brand(.bold, size: 16, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    // Three to a screen, with the count above them: the
-                    // system button is too tall for that.
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                    .background(WatchPalette.secondaryBlue, in: .capsule)
-                    .contentShape(.capsule)
-                }
-                .buttonStyle(PourButtonStyle())
-            }
-        }
-    }
-}
-
-/// Sinks a little under the finger.
-private struct PourButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
-    }
-}
-
 /// Why there's nothing to tap: no iPhone data yet, or no Pro.
-private struct Note: View {
+struct Note: View {
     let icon: String
     let title: Text
     let detail: Text
