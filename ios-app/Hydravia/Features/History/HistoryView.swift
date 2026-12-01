@@ -61,7 +61,7 @@ struct HistoryView: View {
                 Button { showsEntries = true } label: {
                     HStack(spacing: Spacing.md) {
                         Image(systemName: "list.bullet")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.system(.subheadline, weight: .bold))
                             .foregroundStyle(Palette.secondaryBlue)
                             .accessibilityHidden(true)
                         Text(.historyAllEntries)
@@ -69,7 +69,7 @@ struct HistoryView: View {
                             .foregroundStyle(Palette.primaryDark)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.system(.footnote, weight: .bold))
                             .foregroundStyle(Palette.textTertiary)
                             .accessibilityHidden(true)
                     }
@@ -124,7 +124,7 @@ private struct StatCard: View {
                     .minimumScaleFactor(0.75)
             } icon: {
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(.footnote, weight: .bold))
                     .foregroundStyle(tint)
             }
             HStack(alignment: .firstTextBaseline, spacing: 2) {

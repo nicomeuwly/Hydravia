@@ -12,6 +12,9 @@ import SwiftUI
 /// width, level with the column.
 struct ThirstSlider: View {
     @Binding var feeling: Feeling
+    /// A shorter column, for a screen too short to show the full one with
+    /// the buttons under it (iPhone SE, the unfolded iPhone Duo).
+    var isCompact = false
 
     static let levels: [Feeling] = [.fine, .hot, .veryThirsty]
 
@@ -20,6 +23,8 @@ struct ThirstSlider: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let trackWidth: CGFloat = 104
+
+    private var height: CGFloat { isCompact ? trackHeight * 0.62 : trackHeight }
 
     var body: some View {
         let index = Self.index(of: feeling)
@@ -52,7 +57,7 @@ struct ThirstSlider: View {
                 colors: [Palette.accentCyan, Palette.waterSurface],
                 startPoint: .top, endPoint: .bottom
             )
-            .frame(height: trackHeight * fill)
+            .frame(height: height * fill)
             .overlay(alignment: .top) {
                 Capsule()
                     .fill(.white.opacity(0.85))
@@ -73,7 +78,7 @@ struct ThirstSlider: View {
                 }
             }
         }
-        .frame(width: trackWidth, height: trackHeight)
+        .frame(width: trackWidth, height: height)
         .clipShape(.rect(cornerRadius: trackWidth / 2.4, style: .continuous))
         .glassEffect(.clear.tint(.white.opacity(0.06)), in: .rect(cornerRadius: trackWidth / 2.4, style: .continuous))
         // The whole row answers the thumb, not just the column: easier to
@@ -83,7 +88,7 @@ struct ThirstSlider: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    let fraction = min(max(1 - value.location.y / trackHeight, 0.08), 1)
+                    let fraction = min(max(1 - value.location.y / height, 0.08), 1)
                     dragFraction = fraction
                     let band = Self.band(atFraction: fraction)
                     if band != Self.index(of: feeling) { feeling = Self.levels[band] }

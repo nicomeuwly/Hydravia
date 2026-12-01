@@ -34,9 +34,9 @@ struct OnboardingFlowView: View {
             WelcomeStep { path.append(.weight) }
                 .navigationDestination(for: Step.self) { step in
                     destination(step)
-                        .toolbar(.hidden, for: .navigationBar)
+                        .toolbarVisibility(.hidden, for: .navigationBar)
                 }
-                .toolbar(.hidden, for: .navigationBar)
+                .toolbarVisibility(.hidden, for: .navigationBar)
         }
     }
 
@@ -128,6 +128,7 @@ struct OnboardingScaffold<Content: View>: View {
         }
         .padding(.horizontal, Spacing.xxl)
         .padding(.bottom, Spacing.lg)
+        .readableWidth()
         .background(Palette.background)
     }
 

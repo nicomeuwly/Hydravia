@@ -97,6 +97,8 @@ enum Spacing {
     static let xxl: CGFloat = 24
     static let xxxl: CGFloat = 32
     static let screen: CGFloat = 22
+    /// The widest a screen's column of cards and buttons gets.
+    static let readableWidth: CGFloat = 560
 }
 
 enum ControlHeight {

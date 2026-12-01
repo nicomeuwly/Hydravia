@@ -186,7 +186,7 @@ struct IntervalPicker: View {
                         }
                         Spacer()
                         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 22))
+                            .font(.title2)
                             .foregroundStyle(selected ? .white : Palette.textTertiary)
                             .contentTransition(.symbolEffect(.replace))
                     }

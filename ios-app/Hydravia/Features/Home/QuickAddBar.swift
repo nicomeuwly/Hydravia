@@ -81,7 +81,7 @@ struct QuickAddBar: View {
     private func confirmation(_ added: AppRouter.ManualAdd) -> some View {
         HStack(spacing: Spacing.md) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(.title3, weight: .semibold))
                 .foregroundStyle(Palette.secondaryBlue)
                 .accessibilityHidden(true)
             Text(.homeAdded(settings.unitSystem.volume(ml: added.ml)))

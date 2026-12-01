@@ -29,7 +29,8 @@ struct UnlockView: View {
     @State private var physics = WaterPhysics()
     @State private var saveFailures = 0
     @State private var checkBounce = 0
-    @State private var viewportHeight: CGFloat = 560
+    /// The scroll area's height, once measured (nil on the first frame).
+    @State private var viewportHeight: CGFloat?
     @AccessibilityFocusState private var stageFocused: Bool
 
     /// After this many failed writes the phone is released anyway: a ritual
@@ -64,7 +65,7 @@ struct UnlockView: View {
                         }
                     }
                     // Fills the screen normally; taller content scrolls.
-                    .frame(minHeight: viewportHeight)
+                    .frame(minHeight: viewportHeight ?? 0)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -72,6 +73,7 @@ struct UnlockView: View {
             }
             .padding(.horizontal, 26)
             .padding(.bottom, Spacing.xxl)
+            .readableWidth()
             .animation(Motion.slow, value: stage)
 
         }
@@ -122,7 +124,7 @@ struct UnlockView: View {
             Label {
                 Text(.unlockLocked)
             } icon: {
-                Image(systemName: "lock.fill").font(.system(size: 11, weight: .bold))
+                Image(systemName: "lock.fill").font(.system(.caption2, weight: .bold))
             }
             .font(.brand(.bold, size: 13, relativeTo: .caption))
             .kerning(1.5)
@@ -149,7 +151,9 @@ struct UnlockView: View {
                 .accessibilityFocused($stageFocused)
             Spacer()
 
-            ThirstSlider(feeling: $feeling)
+            // Below this height the full column would push the buttons out
+            // of sight.
+            ThirstSlider(feeling: $feeling, isCompact: (viewportHeight ?? .infinity) < 660)
 
             Text(.unlockSlideHint)
                 .font(.brand(.medium, size: 14, relativeTo: .footnote))
@@ -229,19 +233,19 @@ struct UnlockView: View {
                     .transition(.opacity)
             }
 
+            // "Just what you need": no longer true once the user moved it.
             Text(.unlockDoseSub)
                 .font(.brand(.regular, size: 15, relativeTo: .body))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.75))
-            // "Just what you need": no longer true once the user moved it.
                 .frame(maxWidth: 260)
+                .opacity(doseAdjusted ? 0 : 1)
+                .accessibilityHidden(doseAdjusted)
+                .animation(Motion.base, value: doseAdjusted)
             Spacer()
 
             VStack(spacing: Spacing.xs) {
                 Button(action: drink) {
-                .opacity(doseAdjusted ? 0 : 1)
-                .accessibilityHidden(doseAdjusted)
-                .animation(Motion.base, value: doseAdjusted)
                     Label {
                         Text(.unlockDrank)
                     } icon: {
@@ -260,10 +264,6 @@ struct UnlockView: View {
         }
     }
 
-    private var pouredStage: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 32, weight: .bold))
     private func doseButton(_ symbol: String, steps: Int, label: LocalizedStringResource) -> some View {
         Button { adjustDose(steps) } label: {
             Image(systemName: symbol)
@@ -282,6 +282,10 @@ struct UnlockView: View {
         steps < 0 ? dose > doseRange.lowerBound : dose < doseRange.upperBound
     }
 
+    private var pouredStage: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 32, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 76, height: 76)
                 .glassEffect(.clear.tint(.white.opacity(0.16)), in: .circle)
@@ -328,10 +332,6 @@ struct UnlockView: View {
         stage = .dose
     }
 
-    private func computeDose(for value: Feeling) -> Int {
-        let now = Date.now
-        let window = settings.settings.window
-        return Dose.ml(for: DoseInput(
     /// 50 ml a step, landing on a multiple of 50 (230 goes to 250 or 200),
     /// or one fluid ounce in imperial. Never below a few sips, never past
     /// what the add sheet accepts.
@@ -359,6 +359,10 @@ struct UnlockView: View {
         (settings.unitSystem == .metric ? Self.doseStepMl : UnitSystem.ml(fromFluidOunces: 2))...AddWaterSheet.maxCustomMl
     }
 
+    private func computeDose(for value: Feeling) -> Int {
+        let now = Date.now
+        let window = settings.settings.window
+        return Dose.ml(for: DoseInput(
             goalMl: settings.dailyGoalMl,
             drunkMl: hydration.todayTotalMl,
             now: now,

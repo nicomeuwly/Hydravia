@@ -93,6 +93,14 @@ extension View {
     func glassCard(radius: CGFloat = Radius.lg, legibility: Double = 0.55, interactive: Bool = false) -> some View {
         modifier(GlassCardModifier(radius: radius, legibility: legibility, interactive: interactive))
     }
+
+    /// A centred column no wider than `Spacing.readableWidth`: unchanged on
+    /// a phone, it keeps cards and buttons from stretching across a wide
+    /// window (the unfolded iPhone Duo's inner screen).
+    func readableWidth() -> some View {
+        frame(maxWidth: Spacing.readableWidth)
+            .frame(maxWidth: .infinity)
+    }
 }
 
 // MARK: - App logo

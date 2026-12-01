@@ -54,6 +54,7 @@ struct WelcomeStep: View {
             }
             .padding(.horizontal, Spacing.xxl)
             .padding(.bottom, Spacing.lg)
+            .readableWidth()
         }
         .onAppear { physics.setLevel(waterLevel, splash: false) }
         .onChange(of: waterLevel) { _, level in physics.setLevel(level, splash: false) }
@@ -364,6 +365,7 @@ struct GoalRevealStep: View {
         }
         .padding(.horizontal, Spacing.xxl)
         .padding(.bottom, Spacing.lg)
+        .readableWidth()
         .background(Palette.background)
         .onAppear {
             physics.setLevel(0.72, splash: false)

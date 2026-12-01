@@ -103,6 +103,7 @@ struct PaywallView: View {
         }
         .padding(.horizontal, Spacing.xxl)
         .padding(.bottom, Spacing.lg)
+        .readableWidth()
     }
 
     private func feature(_ text: LocalizedStringResource, icon: String) -> some View {
@@ -112,6 +113,7 @@ struct PaywallView: View {
                 .foregroundStyle(Palette.primaryDark)
                 .frame(width: 34, height: 34)
                 .background(Palette.backgroundElement, in: .circle)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.bodyEmphasis)
                 .foregroundStyle(Palette.textPrimary)
@@ -170,6 +172,7 @@ struct PaywallView: View {
             }
             .padding(.horizontal, Spacing.xxl)
             .padding(.vertical, Spacing.xl)
+            .readableWidth()
         }
         .scrollBounceBehavior(.basedOnSize)
     }
@@ -416,7 +419,7 @@ private struct PlanCard: View {
                 AnyLayout(stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
                                   : AnyLayout(HStackLayout(alignment: .center))) {
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 22))
+                        .font(.title2)
                         .foregroundStyle(isSelected ? Palette.primaryDark : Palette.textTertiary)
                         .contentTransition(.symbolEffect(.replace))
                     VStack(alignment: .leading, spacing: 2) {
@@ -483,6 +486,7 @@ private struct TrialTimeline: View {
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(isLast ? Palette.amber : Palette.primaryDark, in: .circle)
+                    .accessibilityHidden(true)
                 if !isLast {
                     Rectangle()
                         .fill(Palette.border)

@@ -135,19 +135,20 @@ struct HomeView: View {
 
             Spacer()
 
-            RitualCard(
-                needsAppChoice: blocker.needsAppChoice,
-                notificationsEnabled: settings.settings.notificationsEnabled,
-                reminderFired: router.reminderFired,
-                goalReached: hydration.todayTotalMl >= settings.dailyGoalMl,
-                window: settings.settings.window,
-                lastDrink: hydration.todayEntries.map(\.createdAt).max(),
-                onChooseApp: { isPickingApps = true },
-                onUnlock: router.presentUnlock
-            )
-
-            QuickAddBar()
-                .padding(.top, 14)
+            VStack(spacing: 14) {
+                RitualCard(
+                    needsAppChoice: blocker.needsAppChoice,
+                    notificationsEnabled: settings.settings.notificationsEnabled,
+                    reminderFired: router.reminderFired,
+                    goalReached: hydration.todayTotalMl >= settings.dailyGoalMl,
+                    window: settings.settings.window,
+                    lastDrink: hydration.todayEntries.map(\.createdAt).max(),
+                    onChooseApp: { isPickingApps = true },
+                    onUnlock: router.presentUnlock
+                )
+                QuickAddBar()
+            }
+            .readableWidth()
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.lg)
@@ -234,7 +235,7 @@ private struct StreakPill: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: "drop.fill")
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(.subheadline, weight: .bold))
                 .foregroundStyle(Palette.primaryDark)
             Text(days, format: .number)
                 .font(.brand(.bold, size: 15, relativeTo: .subheadline))

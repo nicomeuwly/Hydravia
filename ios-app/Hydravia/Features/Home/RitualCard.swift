@@ -112,7 +112,7 @@ struct RitualCard: View {
 
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Palette.textTertiary)
             }
         }
