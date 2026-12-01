@@ -30,6 +30,9 @@ nonisolated enum Palette {
     // Water rendering, shared by the home and unlock backgrounds.
     static let waterSurface = Color(hex: 0x1A6A8A)
     static let waterDeep = Color(hex: 0x07314A)
+    /// The light top of the water and the line along its crest (the Apple
+    /// Watch's water, brought to the phone).
+    static let waterFoam = Color(hex: 0x5FC8D9)
     static let nightOverlay = Color(red: 7 / 255, green: 20 / 255, blue: 30 / 255).opacity(0.38)
 }
 

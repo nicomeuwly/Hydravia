@@ -12,6 +12,8 @@ enum WidgetPalette {
     static let textSecondary = Color(hex: 0x5C6F7A)
     static let waterSurface = Color(hex: 0x1A6A8A)
     static let waterDeep = Color(hex: 0x07314A)
+    /// The light water at the surface, as in the app and on the watch.
+    static let waterFoam = Color(hex: 0x5FC8D9)
     static let amber = Color(hex: 0xDE9A2F)
 }
 
@@ -42,22 +44,28 @@ extension Font {
 struct WaterShape: Shape {
     /// 0...1 of the goal.
     var level: Double
+    /// Points above the front surface, and where along its swell: the
+    /// lighter water behind it.
+    var rise: CGFloat = 0
+    var phase: Double = 0
+    /// Only the surface line, for the crest.
+    var crestOnly = false
 
     func path(in rect: CGRect) -> Path {
         // Never quite empty (a strip of water says "this is the water
         // widget"), never over the brim.
         let fill = 0.1 + 0.8 * min(max(level, 0), 1)
-        let surface = rect.maxY - rect.height * fill
+        let surface = rect.maxY - rect.height * fill - rise
         let amplitude = min(rect.height * 0.025, 4)
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: surface))
         let steps = 48
         for step in 0...steps {
             let x = rect.minX + rect.width * Double(step) / Double(steps)
-            let phase = Double(step) / Double(steps) * 2 * .pi
-            let y = surface + amplitude * (sin(phase * 1.3 + 0.6) + 0.35 * sin(phase * 2.7 + 1.9))
-            path.addLine(to: CGPoint(x: x, y: y))
+            let angle = Double(step) / Double(steps) * 2 * .pi + phase
+            let y = surface + amplitude * (sin(angle * 1.3 + 0.6) + 0.35 * sin(angle * 2.7 + 1.9))
+            if step == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
         }
+        guard !crestOnly else { return path }
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         path.closeSubpath()
@@ -65,19 +73,27 @@ struct WaterShape: Shape {
     }
 }
 
-/// The water. In full colour, a deep gradient over the widget's light
-/// background; tinted or clear (the Home Screen recolours everything and
-/// drops the background), a translucent swell in the accent colour, so it
-/// still reads as water without hiding the numbers.
+/// The water. In full colour, the app's water: a lighter swell of foam
+/// behind, the deep gradient in front with a foam line along its crest, over
+/// the widget's light background. The front keeps its deep blues, where the
+/// numbers turn white. Tinted or clear (the Home Screen recolours
+/// everything and drops the background), a translucent swell in the accent
+/// colour, so it still reads as water without hiding the numbers.
 struct WaterFill: View {
     var level: Double
     @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         if mode == .fullColor {
-            WaterShape(level: level)
-                .fill(LinearGradient(colors: [WidgetPalette.waterSurface, WidgetPalette.waterDeep],
-                                     startPoint: .top, endPoint: .bottom))
+            ZStack {
+                WaterShape(level: level, rise: 5, phase: 2.2)
+                    .fill(WidgetPalette.waterFoam.opacity(0.45))
+                WaterShape(level: level)
+                    .fill(LinearGradient(colors: [WidgetPalette.waterSurface, WidgetPalette.waterDeep],
+                                         startPoint: .top, endPoint: .bottom))
+                WaterShape(level: level, crestOnly: true)
+                    .stroke(WidgetPalette.waterFoam.opacity(0.8), lineWidth: 1.5)
+            }
         } else {
             WaterShape(level: level)
                 .fill(.white.opacity(0.28))

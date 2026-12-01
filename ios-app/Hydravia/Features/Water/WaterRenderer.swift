@@ -1,12 +1,16 @@
 import SwiftUI
 
-/// Colours of a body of water. `day` is the home screen; `night` is the
-/// unlock ritual's darker water.
+/// Colours of a body of water, the same as the Apple Watch's: foam at the
+/// top of the screen darkening to deep water at the bottom, blue far
+/// surfaces, and a foam line along the front crest.
 nonisolated struct WaterStyle: Sendable {
+    var foam: Color
     var surface: Color
     var deep: Color
+    var far: Color
 
-    static let day = WaterStyle(surface: Palette.waterSurface, deep: Palette.waterDeep)
+    static let day = WaterStyle(foam: Palette.waterFoam, surface: Palette.waterSurface,
+                                deep: Palette.waterDeep, far: Palette.secondaryBlue)
 }
 
 /// Pure drawing of a `WaterPhysics.Snapshot` — no state, so the same frame
@@ -116,6 +120,17 @@ nonisolated enum WaterRenderer {
         return path
     }
 
+    /// The front surface alone, as a line: the crest drawn over the water.
+    static func crestPath(_ snapshot: WaterPhysics.Snapshot, in size: CGSize, calm: Bool) -> Path {
+        var path = Path()
+        for i in 0...points {
+            let t = Double(i) / Double(points)
+            let point = CGPoint(x: size.width * t, y: surfaceY(snapshot, at: t, in: size, calm: calm))
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        return path
+    }
+
     /// The main (front) surface — also what the header waterline is masked by.
     static func frontPath(_ snapshot: WaterPhysics.Snapshot, in size: CGSize, calm: Bool) -> Path {
         waterPath(snapshot, layer: .front, in: size, calm: calm)
@@ -146,19 +161,24 @@ nonisolated enum WaterRenderer {
     ) {
         // The far surfaces first, fainter: a lighter band along the top of
         // the water that thickens and thins as the waves pass.
+        // Fuller than the watch's: over the phone's light background a
+        // faint blue reads grey.
         context.fill(waterPath(snapshot, layer: .back, in: size, calm: calm),
-                     with: .color(style.surface.opacity(0.28)))
+                     with: .color(style.foam.opacity(0.45)))
         context.fill(waterPath(snapshot, layer: .middle, in: size, calm: calm),
-                     with: .color(style.surface.opacity(0.5)))
+                     with: .color(style.far.opacity(0.75)))
 
-        // Front layer: the main surface, darkening with depth across the
-        // whole screen (so shallow water reads deep, a full screen reads lit).
+        // Front layer: the main surface, from foam at the top of the screen
+        // to deep water at the bottom (so shallow water reads deep, a full
+        // screen reads lit), with a foam line along its crest.
         let front = frontPath(snapshot, in: size, calm: calm)
         context.fill(front, with: .linearGradient(
-            Gradient(colors: [style.surface, style.deep]),
+            Gradient(colors: [style.foam.opacity(0.85), style.surface, style.deep]),
             startPoint: .zero,
             endPoint: CGPoint(x: 0, y: size.height)
         ))
+        context.stroke(crestPath(snapshot, in: size, calm: calm),
+                       with: .color(style.foam.opacity(0.8)), lineWidth: 1.5)
 
         if !calm, !snapshot.ambient.isEmpty {
             drawAmbient(snapshot, in: &context, size: size, calm: calm)
