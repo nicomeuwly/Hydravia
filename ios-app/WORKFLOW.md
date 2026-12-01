@@ -74,7 +74,7 @@ Other skills:
 - A bug in a released version while `main` holds unreleased work: branch from
   its tag (`git switch -c hotfix/1.0.2 v1.0.1`), fix, tag the new build,
   then bring the fix back to `main`.
-- Shipped so far: `v1.0` (build 1, e2eb2bb), `v1.0.1` (build 2, 4fd1812).
+- Shipped so far: `v1.0` (build 1, e2eb2bb), `v1.0.1` (build 2, 4fd1812), `v1.0.2` (build 3, aaadc1a).
 
 ## App Store Connect
 
