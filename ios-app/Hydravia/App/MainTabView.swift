@@ -12,6 +12,10 @@ struct MainTabView: View {
         TabView(selection: $router.tab) {
             Tab(value: AppRouter.Tab.home) {
                 HomeView()
+                    // The bar's tint below is for the bar alone: alerts take
+                    // it too, and cyan on their light grey buttons can't be
+                    // read (1.9:1; 7:1 with the dark blue).
+                    .tint(Palette.primaryDark)
             } label: {
                 Label { Text(.tabsHome) } icon: { Image(systemName: "drop.fill") }
             }
@@ -24,6 +28,7 @@ struct MainTabView: View {
 
             Tab(value: AppRouter.Tab.settings) {
                 SettingsView()
+                    .tint(Palette.primaryDark)
             } label: {
                 Label { Text(.tabsSettings) } icon: { Image(systemName: "gearshape.fill") }
             }
