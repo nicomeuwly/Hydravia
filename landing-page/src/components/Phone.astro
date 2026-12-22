@@ -1,8 +1,8 @@
 ---
 /**
  * A screenshot in its iPhone mockup: real captures from the iOS simulator
- * (iPhone 17), framed by hand into a transparent webp (sources in
- * captures/). The shadow follows the frame's outline.
+ * (iPhone 18 Pro Max), framed into a transparent webp by
+ * captures/build-mockups.sh. The shadow follows the frame's outline.
  */
 interface Props {
   src: string;
@@ -18,8 +18,8 @@ const { src, alt, priority = false, class: cls } = Astro.props;
   <img
     src={src}
     alt={alt}
-    width="1206"
-    height="2466"
+    width="900"
+    height="1837"
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : 'auto'}
     decoding="async"

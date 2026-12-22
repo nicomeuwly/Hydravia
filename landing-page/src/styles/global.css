@@ -1,5 +1,5 @@
 /*
- * Design tokens mirrored from the app's src/theme/index.ts.
+ * Design tokens mirrored from the app's Design/Theme.swift (Palette).
  * If a colour changes there, change it here — these are deliberately the same
  * hex values so the site and the product read as one thing.
  */
@@ -9,6 +9,10 @@
   --accent-cyan: #3e9bc7;
   --water-surface: #1a6a8a;
   --water-deep: #07314a;
+  /* The light top of the water and the line along its crest. */
+  --water-foam: #5fc8d9;
+  /* The foam lightened for text on the dark water. Site only. */
+  --foam-light: #8fe0ec;
 
   --bg: #f3f7f9;
   --bg-element: #eaf1f4;
@@ -17,7 +21,7 @@
 
   --text-primary: #0c1c26;
   --text-secondary: #5c6f7a;
-  --text-tertiary: #9daab2;
+  --text-tertiary: #74848e;
   --accent: #de9a2f;
 
   /* Radii from the app's Radius scale */

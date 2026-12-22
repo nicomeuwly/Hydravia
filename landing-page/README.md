@@ -79,33 +79,27 @@ starting point — have them checked before publishing.
 
 ## Screenshots
 
-`public/shots/*.webp` are real captures from the iOS simulator (iPhone 17,
-1206×2622), not mockups. They were taken with the status bar overridden to
-Apple's standard 09:41 / full battery:
+The phones and watches on the page are real captures from the simulator
+(iPhone 18 Pro Max, 1320×2868; Apple Watch, 416×496), one set per language in
+`captures/fr/` and `captures/en/`, put in a device frame
+(`captures/frames/`). They show the current App Store version: when the app's
+look changes, replace them.
 
 ```bash
-xcrun simctl status_bar booted override \
-  --time "09:41" --batteryState charged --batteryLevel 100 \
-  --wifiBars 3 --cellularBars 4
+# After replacing captures/<lang>/iphone-*.png or watch-*.png:
+captures/build-mockups.sh
 ```
 
-The device is seeded with a believable week of history — a 4-day streak with one
-visible miss, and today partly filled — so the app looks used rather than empty.
-Captures are downscaled to 414×900 and converted to WebP (~60 KB for all four).
+The script draws each `mockup-*.png`, converts it to webp and copies it to
+`public/shots/<lang>/`. It needs Google Chrome and `cwebp`.
 
-To refresh them, recapture, then:
-
-```bash
-sips -Z 900 shot.png --out /tmp/s.png && cwebp -q 82 /tmp/s.png -o public/shots/home.webp
-```
-
-The phone bezel is CSS (`src/components/Phone.astro`), not part of the image, so
-screenshots stay plain rectangles.
+The share images (`public/og.jpg`, `public/og-en.jpg`, 1200×630) use the home
+mockup: `captures/build-og.sh` draws them again.
 
 ## Design
 
 Colours, radii and shadows in `src/styles/global.css` are mirrored from the
-app's `src/theme/index.ts`; the droplet-with-keyhole logo in
+app's `Design/Theme.swift` (`Palette`); the droplet-with-keyhole logo in
 `src/components/Logo.astro` uses the same SVG path as the app icon. Change one,
 change the other.
 

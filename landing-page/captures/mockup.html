@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- One capture in its device frame, on a transparent page; drawn by
+     build-mockups.sh. ?device=iphone|watch&src=fr/iphone-1-home.png -->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  img, i { position: absolute; display: block; }
+</style>
+<body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const el = (html) => document.body.insertAdjacentHTML('beforeend', html);
+  if (q.get('device') === 'watch') {
+    // The frame still holds an old capture: black covers it to its edges,
+    // then the new one goes on top. 416 × 496 at (75, 197).
+    el('<img src="frames/watch.png" style="left:0;top:0;width:567px;height:891px">');
+    el('<i style="left:73px;top:195px;width:420px;height:500px;border-radius:98px;background:#000"></i>');
+    el(`<img src="${q.get('src')}" style="left:75px;top:197px;width:416px;height:496px;border-radius:96px">`);
+  } else {
+    // Apple's iPhone 18 Pro Max bezel: a 1320 × 2868 hole at (75, 66).
+    el(`<img src="${q.get('src')}" style="left:75px;top:66px;width:1320px;height:2868px;border-radius:190px">`);
+    el('<img src="frames/iphone.png" style="left:0;top:0;width:1470px;height:3000px">');
+  }
+</script>

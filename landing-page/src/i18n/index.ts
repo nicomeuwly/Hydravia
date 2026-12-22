@@ -39,7 +39,7 @@ export const fr = {
   'hero.ctaNote': 'Gratuit · Pro avec 7 jours d’essai',
   'hero.chip': 'apps débloquées',
   'hero.shotAlt':
-    'Écran d’accueil de Hydravia : 1 320 ml bus sur un objectif de 2 300 ml, avec le niveau d’eau qui monte.',
+    'Écran d’accueil de Hydravia : 1 650 ml bus sur un objectif de 2 300 ml, avec le niveau d’eau qui monte.',
 
   // ── Problem ───────────────────────────────────────────────────────────────
   'problem.title': 'Tu sais qu’il faut boire.\nCe n’est pas le problème.',
@@ -63,7 +63,7 @@ export const fr = {
   'how.shotAlt':
     'Écran de Hydravia demandant « Comment tu te sens, là, maintenant ? » avec une jauge de soif à faire glisser.',
   'how.doseAlt':
-    'Hydravia affichant une quantité recommandée de 140 ml et le bouton « J’ai bu ».',
+    'Hydravia affichant une quantité recommandée de 530 ml, des boutons moins et plus pour l’ajuster, et le bouton « J’ai bu ».',
 
   // ── Features ──────────────────────────────────────────────────────────────
   'feat.eyebrow': 'CE QUI CHANGE',
@@ -86,7 +86,7 @@ export const fr = {
     'Dès que ton objectif du jour est atteint, les rappels s’arrêtent et le verrou se repose jusqu’au lendemain. Pas un rappel de trop.',
 
   'feat.streakAlt':
-    'Écran de régularité de Hydravia : série en cours, 12 objectifs atteints et graphique de la semaine.',
+    'Écran de régularité de Hydravia : série en cours de 12 jours, 21 objectifs atteints et graphique de la semaine dernière.',
 
   // ── Widgets & Apple Watch ─────────────────────────────────────────────────
   'every.eyebrow': 'PARTOUT OÙ TU REGARDES',
@@ -96,9 +96,9 @@ export const fr = {
     'Ta progression sur l’écran d’accueil, gratuitement. Avec Pro, ajoute un verre depuis le widget sans ouvrir l’app, et suis ta journée sur l’écran verrouillé.',
   'every.watch.title': 'Et sur ton Apple Watch',
   'every.watch.body':
-    'L’anneau du jour, l’heure du prochain rappel et des complications pour ton cadran. Avec Pro, tes trois quantités favorites se versent d’un tap, depuis ton poignet.',
-  'every.widgetAlt': 'Écran d’accueil de l’iPhone avec deux widgets Hydravia : la progression du jour (1 320 ml sur 2 300 ml) et l’ajout rapide de 230, 330 ou 510 ml.',
-  'every.watchAlt': 'Hydravia sur Apple Watch : l’anneau du jour et les boutons pour verser un verre.',
+    'L’eau du jour qui monte dans l’écran, l’heure du prochain rappel, tes sept derniers jours et des complications pour ton cadran. Avec Pro, règle ta quantité à la couronne et verse ton verre depuis ton poignet.',
+  'every.widgetAlt': 'Écran d’accueil de l’iPhone avec le widget Hydravia : la progression du jour (1 650 ml sur 2 300 ml, 72 %) et l’heure du prochain rappel.',
+  'every.watchAlt': 'Hydravia sur Apple Watch : l’eau du jour, l’ajout d’un verre et les sept derniers jours.',
 
   // ── Pricing ───────────────────────────────────────────────────────────────
   'price.eyebrow': 'TARIFS',
@@ -246,7 +246,7 @@ export const en: Catalogue = {
   'hero.ctaNote': 'Free · Pro with a 7-day trial',
   'hero.chip': 'apps unlocked',
   'hero.shotAlt':
-    'Hydravia home screen showing 1,320 ml of a 2,300 ml goal, with the water level rising.',
+    'Hydravia home screen showing 1,650 ml of a 2,300 ml goal, with the water level rising.',
 
   'problem.title': 'You already know you should drink.\nThat was never the problem.',
   'problem.body':
@@ -268,7 +268,7 @@ export const en: Catalogue = {
   'how.shotAlt':
     'Hydravia asking “How are you feeling right now?” with a thirst gauge to slide.',
   'how.doseAlt':
-    'Hydravia showing a recommended dose of 140 ml and an “I drank it” button.',
+    'Hydravia showing a recommended dose of 530 ml, minus and plus buttons to adjust it, and a “Done, I drank it” button.',
 
   'feat.eyebrow': 'WHAT CHANGES',
   'feat.title': 'Built to last past week one',
@@ -290,7 +290,7 @@ export const en: Catalogue = {
     'As soon as today’s goal is reached, the reminders stop and the lock rests until tomorrow. Not one reminder too many.',
 
   'feat.streakAlt':
-    'Hydravia consistency screen: current streak, 12 goals reached and the week’s chart.',
+    'Hydravia consistency screen: a current streak of 12 days, 21 goals reached and last week’s chart.',
 
   'every.eyebrow': 'WHEREVER YOU LOOK',
   'every.title': 'Your water, at a glance',
@@ -299,9 +299,9 @@ export const en: Catalogue = {
     'Your progress on the Home Screen, for free. With Pro, add a glass from the widget without opening the app, and follow your day on the Lock Screen.',
   'every.watch.title': 'And on your Apple Watch',
   'every.watch.body':
-    'Today’s ring, the time of the next reminder and complications for your watch face. With Pro, your three favourite amounts pour in one tap, right from your wrist.',
-  'every.widgetAlt': 'iPhone Home Screen with two Hydravia widgets: today’s progress (1,320 ml of 2,300 ml) and quick-add buttons for 230, 330 or 510 ml.',
-  'every.watchAlt': 'Hydravia on Apple Watch: today’s ring and the buttons to pour a glass.',
+    'Today’s water rising up the screen, the time of the next reminder, your last seven days and complications for your watch face. With Pro, set the amount with the crown and pour your glass right from your wrist.',
+  'every.widgetAlt': 'iPhone Home Screen with the Hydravia widget: today’s progress (1,650 ml of 2,300 ml, 72%) and the time of the next reminder.',
+  'every.watchAlt': 'Hydravia on Apple Watch: today’s water, adding a glass and the last seven days.',
 
   'price.eyebrow': 'PRICING',
   'price.title': 'Free to start',

@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The share image, 1200 × 630, drawn by build-og.sh. ?lang=fr|en -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: SG; src: url(../public/fonts/space-grotesk-latin.woff2); font-weight: 400 700; }
+  body { margin: 0; width: 1200px; height: 630px; position: relative; overflow: hidden; color: #fff; font-family: SG;
+    background: radial-gradient(60% 90% at 82% 10%, rgba(95,200,217,.4), transparent 70%),
+      linear-gradient(170deg, #1a6a8a, #0f4c6b 46%, #07314a); }
+  .brand { position: absolute; left: 86px; top: 80px; display: flex; align-items: center; gap: 20px; font-size: 31px; font-weight: 600; }
+  h1 { position: absolute; left: 84px; top: 164px; margin: 0; font-size: 92px; line-height: 94px; letter-spacing: -.035em; font-weight: 700; white-space: pre-line; }
+  h1 b { color: #8fe0ec; }
+  p { position: absolute; left: 86px; top: 480px; margin: 0; font-size: 27px; line-height: 38px; color: rgba(255,255,255,.86); white-space: pre-line; }
+  img { position: absolute; left: 826px; top: 54px; width: 300px; transform: rotate(-3deg); filter: drop-shadow(0 26px 44px rgba(4,30,46,.5)); }
+  i { position: absolute; border-radius: 50%; background: #fff; }
+</style>
+<body>
+<i style="left:640px;top:90px;width:7px;height:7px;opacity:.4"></i><i style="left:700px;top:330px;width:9px;height:9px;opacity:.35"></i>
+<i style="left:758px;top:518px;width:16px;height:16px;opacity:.22"></i><i style="left:590px;top:250px;width:11px;height:11px;opacity:.16"></i>
+<script>
+  const lang = new URLSearchParams(location.search).get('lang') || 'fr';
+  const [title, text] = {
+    fr: ['Bois.\n<b>Débloque.</b>\nAvance.', 'L’app iPhone et Apple Watch qui verrouille\ntes apps jusqu’à ce que tu boives.'],
+    en: ['Drink.\n<b>Unlock.</b>\nCarry on.', 'The iPhone and Apple Watch app that locks\nyour apps until you drink.'],
+  }[lang];
+  document.body.insertAdjacentHTML('beforeend', `<div class="brand"><svg width="34" height="34" viewBox="0 0 20 25"><path fill="#fff" fill-rule="evenodd" d="M10 2C10 2 2.5 11.5 2.5 16.5C2.5 20.6 5.9 23.5 10 23.5C14.1 23.5 17.5 20.6 17.5 16.5C17.5 11.5 10 2 10 2ZM10 11.3a2.4 2.4 0 00-1.5 4.27L7.7 19.2a0.5 0.5 0 00.48.66h3.64a0.5 0.5 0 00.48-.66L11.5 15.57A2.4 2.4 0 0010 11.3Z"/></svg><span>Hydravia</span></div><h1>${title}</h1><p>${text}</p>
+    <img src="${lang}/mockup-iphone-1-home.png">`);
+</script>
