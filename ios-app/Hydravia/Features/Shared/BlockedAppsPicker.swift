@@ -48,13 +48,7 @@ private struct BlockedAppsPicker: ViewModifier {
                     blocker.setSelection(picked)
                 }
             }
-            .alert(Text(.blockerFreeLimitTitle), isPresented: $showsLimit) {
-                Button { pickAgain() } label: { Text(.blockerChooseOneApp) }
-                Button { router.sheet = .paywall } label: { Text(.blockerGoPro) }
-                Button(role: .cancel) {} label: { Text(.commonCancel) }
-            } message: {
-                Text(.blockerFreeLimitBody)
-            }
+            .freeLimitAlert(isPresented: $showsLimit, onPick: pickAgain, onGoPro: { router.sheet = .paywall })
             .tooManyAppsAlert(isPresented: $showsTooMany, onEdit: pickAgain)
     }
 
@@ -65,6 +59,18 @@ private struct BlockedAppsPicker: ViewModifier {
 }
 
 extension View {
+    /// The free plan locks one app: pick it, or go Pro.
+    func freeLimitAlert(isPresented: Binding<Bool>, onPick: @escaping () -> Void,
+                        onGoPro: @escaping () -> Void) -> some View {
+        alert(Text(.blockerFreeLimitTitle), isPresented: isPresented) {
+            Button(action: onPick) { Text(.blockerChooseOneApp) }
+            Button(action: onGoPro) { Text(.blockerGoPro) }
+            Button(role: .cancel) {} label: { Text(.commonCancel) }
+        } message: {
+            Text(.blockerFreeLimitBody)
+        }
+    }
+
     /// More single apps or websites picked than one shield holds: the pick
     /// isn't saved (cancel keeps the previous one).
     func tooManyAppsAlert(isPresented: Binding<Bool>, onEdit: @escaping () -> Void,

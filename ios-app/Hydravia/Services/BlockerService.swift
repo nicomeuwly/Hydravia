@@ -67,10 +67,16 @@ final class BlockerService {
         authorization == .granted && selectionCount > 0 && coverage == .none
     }
 
+    /// Several apps picked on the free plan (a trial ended): only one of
+    /// them is locked.
+    var locksFirstAppOnly: Bool {
+        authorization == .granted && coverage == .firstApp
+    }
+
     /// Several apps picked on the free plan: only this one is locked (the
     /// first, in a stable order). Nil when the whole pick is locked.
     var freePlanLockedApp: ApplicationToken? {
-        guard authorization == .granted, coverage == .firstApp else { return nil }
+        guard locksFirstAppOnly else { return nil }
         return Blocker.shieldedTokens(of: selection, isPro: false).applications.first
     }
 

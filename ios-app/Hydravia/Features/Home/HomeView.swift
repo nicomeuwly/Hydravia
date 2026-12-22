@@ -11,6 +11,7 @@ struct HomeView: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(AppRouter.self) private var router
     @Environment(BlockerService.self) private var blocker
+    @Environment(StoreService.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.requestReview) private var requestReview
@@ -19,6 +20,7 @@ struct HomeView: View {
     @State private var headerFrameGlobal: CGRect = .zero
     @State private var celebrations = 0
     @State private var isPickingApps = false
+    @State private var showsFreeLimit = false
     /// The day a rating request is waiting for the celebration to end.
     @State private var reviewPending: LocalDay?
 
@@ -53,6 +55,8 @@ struct HomeView: View {
         }
         .background(Palette.background)
         .blockedAppsPicker(isPresented: $isPickingApps)
+        .freeLimitAlert(isPresented: $showsFreeLimit, onPick: { isPickingApps = true },
+                        onGoPro: { router.sheet = .paywall })
         .onAppear {
             // The first appearance rises from empty: a quiet "pour" intro.
             physics.setLevel(waterLevel, splash: false)
@@ -83,7 +87,7 @@ struct HomeView: View {
             guard let day = reviewPending else { return }
             do { try await Task.sleep(for: .seconds(WaterPhysics.celebrationDuration + 0.5)) } catch { return }
             reviewPending = nil
-            guard isWaterActive, router.sheet == nil, !isPickingApps else { return }
+            guard isWaterActive, router.sheet == nil, !isPickingApps, !showsFreeLimit else { return }
             ReviewPromptRecord.save(.init(day: day, version: ReviewPromptRecord.appVersion))
             requestReview()
         }
@@ -136,6 +140,9 @@ struct HomeView: View {
             Spacer()
 
             VStack(spacing: 14) {
+                if showsOneAppNotice {
+                    OneAppLockedNotice { showsFreeLimit = true }
+                }
                 RitualCard(
                     needsAppChoice: blocker.needsAppChoice,
                     notificationsEnabled: settings.settings.notificationsEnabled,
@@ -153,6 +160,15 @@ struct HomeView: View {
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.lg)
         .padding(.bottom, Spacing.xl)
+    }
+
+    /// A trial ended on a pick with several apps: only one is still locked,
+    /// which looks like a bug if nothing says so. Waits for the App Store's
+    /// answer (everyone counts as free until then), and stays away while
+    /// reminders are off: nothing is locked at all.
+    private var showsOneAppNotice: Bool {
+        store.hasLoadedEntitlements && !store.hasPro && blocker.locksFirstAppOnly
+            && settings.settings.notificationsEnabled && blocker.notificationsUsable
     }
 
     private var currentStreak: Int {

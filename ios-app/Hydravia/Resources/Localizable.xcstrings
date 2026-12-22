@@ -2264,6 +2264,36 @@
         }
       }
     },
+    "home.oneAppLocked" : {
+      "comment" : "Home line above the ritual card: several apps were picked but the free plan locks only one (e.g. a trial ended). Tapping offers to pick it or go Pro.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis-Version: nur 1 App gesperrt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free plan: only 1 app locked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión gratuita: solo 1 app bloqueada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version gratuite : 1 seule app bloquée"
+          }
+        }
+      }
+    },
     "home.otherAmount" : {
       "comment" : "VoiceOver label of the + button that opens the add-water sheet.",
       "extractionState" : "manual",
