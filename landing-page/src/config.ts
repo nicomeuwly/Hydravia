@@ -57,6 +57,10 @@ export const PRICES = { currency: 'EUR', monthly: 2.99, yearly: 19.99, lifetime:
 /** Date shown on the legal pages. Update whenever their text changes. */
 export const LEGAL_UPDATED = '2026-11-06';
 
+/** When the home page's content last changed, for the sitemap. Update
+ * whenever its copy or its screenshots change. */
+export const HOME_UPDATED = '2026-12-30';
+
 /** Subscription products, mirroring App Store Connect (StoreKit 2). */
 export const PRODUCTS = {
   monthly: 'com.nicomeuwly.hydravia.pro.monthly',

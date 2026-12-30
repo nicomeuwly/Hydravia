@@ -31,9 +31,12 @@ export const fr = {
 
   // ── Hero ──────────────────────────────────────────────────────────────────
   'hero.badge': 'iPhone et Apple Watch',
-  'hero.title': 'Bois.\nDébloque.\nAvance.',
+  // The slogan is the big text; the headline under it is the page's h1 and
+  // says what the app is, in the words people search for.
+  'hero.slogan': 'Bois.\nDébloque.\nAvance.',
+  'hero.title': 'L’app qui bloque tes apps jusqu’à ce que tu boives',
   'hero.body':
-    'Hydravia est l’app iPhone et Apple Watch qui te fait vraiment boire : à l’heure du rappel, les apps de ton choix se verrouillent. Tu bois ton verre, tout se débloque.',
+    'Hydravia est l’app iPhone et Apple Watch qui te fait vraiment boire : à l’heure du rappel, les apps de ton choix se verrouillent. Tu bois ton verre, tout se débloque. Sans caméra, sans compte.',
   'hero.cta': 'Télécharger sur l’App Store',
   'hero.soon': 'Bientôt disponible',
   'hero.ctaNote': 'Gratuit · Pro avec 7 jours d’essai',
@@ -138,6 +141,10 @@ export const fr = {
   'faq.a1':
     'Ça bloque les apps que tu as choisies, pas le téléphone entier. Les appels, les messages et tout ce que tu n’as pas sélectionné restent accessibles. Et uniquement pendant tes heures actives.',
 
+  'faq.q12': 'Faut-il prendre une photo pour prouver que j’ai bu ?',
+  'faq.a12':
+    'Non. Hydravia n’utilise ni la caméra ni tes photos : pas de selfie, pas de verre à photographier. Tu confirmes que tu as bu et le verrou se lève jusqu’au prochain rappel. Aucun compte à créer non plus.',
+
   'faq.q2': 'Et si j’ai vraiment besoin de mon app maintenant ?',
   'faq.a2':
     'Le rituel prend quelques secondes : tu réponds à une question et tu confirmes. Rien ne t’oblige à boire pour de vrai, Hydravia te fait confiance. L’idée est de créer un temps d’arrêt, pas une prison.',
@@ -238,9 +245,10 @@ export const en: Catalogue = {
   'nav.cta': 'Download',
 
   'hero.badge': 'iPhone and Apple Watch',
-  'hero.title': 'Drink.\nUnlock.\nCarry on.',
+  'hero.slogan': 'Drink.\nUnlock.\nCarry on.',
+  'hero.title': 'The app that locks your apps until you drink water',
   'hero.body':
-    'Hydravia is the iPhone and Apple Watch app that actually gets you drinking: when the reminder lands, the apps you chose lock. Drink your dose and everything opens back up.',
+    'Hydravia is the iPhone and Apple Watch app that actually gets you drinking: when the reminder lands, the apps you chose lock. Drink your dose and everything opens back up. No camera, no account.',
   'hero.cta': 'Download on the App Store',
   'hero.soon': 'Coming soon',
   'hero.ctaNote': 'Free · Pro with a 7-day trial',
@@ -337,6 +345,10 @@ export const en: Catalogue = {
   'faq.q1': 'Does it really lock my phone?',
   'faq.a1':
     'It locks the apps you picked, not the whole phone. Calls, messages and anything you did not select stay available. And only during your active hours.',
+
+  'faq.q12': 'Do I have to take a photo to prove I drank?',
+  'faq.a12':
+    'No. Hydravia uses neither the camera nor your photos: no selfie, no glass to snap. You confirm that you drank and the lock lifts until the next reminder. No account to create either.',
 
   'faq.q2': 'What if I genuinely need that app right now?',
   'faq.a2':
