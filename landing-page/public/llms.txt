@@ -16,5 +16,6 @@ French is the main language; every page has an English version.
 
 - Daily goal: about 33 ml per kilo of body weight, between 1.5 and 4 litres
 - Locks only the apps the user chose, only during their active hours; calls and messages stay available
+- No camera, no photo and no selfie to prove the drink: the user confirms and the lock lifts
 - Once the day's goal is reached, reminders stop and the lock rests until the next day
 - Apple Watch app: today's water, next reminder, complications; pouring from the watch is Pro

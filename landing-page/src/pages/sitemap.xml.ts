@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { LANGS, localePath } from '../i18n';
+import { HOME_UPDATED, LEGAL_UPDATED } from '../config';
 
 /**
  * Sitemap generated from the route list rather than hand-maintained, so a new
@@ -9,9 +10,10 @@ import { LANGS, localePath } from '../i18n';
  */
 const PAGES = ['', '/privacy', '/terms'];
 
-/** Every page is rebuilt on each deploy, so the build date is when it last
- * changed. (No `priority`: Google ignores it.) */
-const LASTMOD = new Date().toISOString().slice(0, 10);
+/** When each page's content last changed, not when the site was last built:
+ * Google stops trusting `lastmod` when it moves without the page moving.
+ * (No `priority`: Google ignores it.) */
+const lastmod = (path: string) => (path === '' ? HOME_UPDATED : LEGAL_UPDATED);
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://www.hydravia.app');
@@ -26,7 +28,7 @@ export const GET: APIRoute = ({ site }) => {
 
       return `  <url>
     <loc>${abs(localePath(lang, path))}</loc>
-    <lastmod>${LASTMOD}</lastmod>
+    <lastmod>${lastmod(path)}</lastmod>
 ${alternates}
   </url>`;
     }),

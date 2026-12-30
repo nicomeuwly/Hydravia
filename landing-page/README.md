@@ -49,7 +49,12 @@ type, so **an English catalogue missing a key fails `npm run check`** rather
 than rendering `undefined`. This mirrors how the app's own `src/core/i18n`
 works.
 
-Routes: French at the root, English under `/en`.
+When the home page's copy or screenshots change, update `HOME_UPDATED` in
+[`src/config.ts`](src/config.ts) (`LEGAL_UPDATED` for the legal pages): the
+sitemap gives these dates to search engines.
+
+Routes: French at the root, English under `/en`. On Vercel, `/fr` redirects to
+the root ([`vercel.json`](vercel.json)).
 
 ```
 /            /en           home
