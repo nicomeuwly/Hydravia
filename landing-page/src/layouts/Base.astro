@@ -12,9 +12,12 @@ interface Props {
   lang: Lang;
   /** Path without the language prefix, e.g. "/privacy". "" for the home page. */
   path?: string;
+  /** False for a page that exists in `lang` only: nothing may then point at
+   * the other language's address, which would be a 404. */
+  translated?: boolean;
 }
 
-const { title, description, lang, path = '' } = Astro.props;
+const { title, description, lang, path = '', translated = true } = Astro.props;
 
 const canonical = new URL(lang === 'fr' ? path || '/' : `/en${path}`, Astro.site);
 const altFr = new URL(path || '/', Astro.site);
@@ -62,9 +65,9 @@ const entity = {
 
     <!-- Both languages advertised to crawlers. x-default, for readers of any
          other language, points at EN: more of them read it than French. -->
-    <link rel="alternate" hreflang="fr" href={altFr} />
-    <link rel="alternate" hreflang="en" href={altEn} />
-    <link rel="alternate" hreflang="x-default" href={altEn} />
+    {translated && <link rel="alternate" hreflang="fr" href={altFr} />}
+    {translated && <link rel="alternate" hreflang="en" href={altEn} />}
+    {translated && <link rel="alternate" hreflang="x-default" href={altEn} />}
 
     <!-- The font is render-blocking-ish for the headline, so fetch it early. -->
     <link
@@ -106,7 +109,7 @@ const entity = {
   </head>
   <body>
     <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>
-    <Header lang={lang} path={path} />
+    <Header lang={lang} path={translated ? path : ''} />
     <main id="main">
       <slot />
     </main>

@@ -1,12 +1,14 @@
 import type { APIRoute } from 'astro';
 import { LANGS, localePath } from '../i18n';
 import { HOME_UPDATED, LEGAL_UPDATED, PRESS_UPDATED } from '../config';
+import { GUIDES } from '../guides';
 
 /**
  * Sitemap generated from the route list rather than hand-maintained, so a new
  * page cannot be added and silently left out. Each entry declares its
  * alternates, which is how Google learns the two language versions are the
- * same page rather than duplicates.
+ * same page rather than duplicates. The guides exist in French only, so they
+ * declare none.
  */
 const PAGES = ['', '/press', '/privacy', '/terms'] as const;
 
@@ -32,7 +34,16 @@ export const GET: APIRoute = ({ site }) => {
 ${alternates}
   </url>`;
     }),
-  ).join('\n');
+  )
+    .concat(
+      GUIDES.map(
+        (g) => `  <url>
+    <loc>${abs(g.path)}</loc>
+    <lastmod>${g.updated}</lastmod>
+  </url>`,
+      ),
+    )
+    .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

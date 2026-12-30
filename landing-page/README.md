@@ -44,14 +44,15 @@ back into a dimmed, non-clickable `<span>` with a "Coming soon" badge.
 ## Content
 
 All copy lives in [`src/i18n/index.ts`](src/i18n/index.ts) — nothing is
-hardcoded in a template. French is the source of truth and exports the key
+hardcoded in a template, except the guides (below). French is the source of truth and exports the key
 type, so **an English catalogue missing a key fails `npm run check`** rather
 than rendering `undefined`. This mirrors how the app's own `src/core/i18n`
 works.
 
 When the home page's copy or screenshots change, update `HOME_UPDATED` in
 [`src/config.ts`](src/config.ts) (`LEGAL_UPDATED` for the legal pages,
-`PRESS_UPDATED` for the press kit): the sitemap gives these dates to search
+`PRESS_UPDATED` for the press kit, `updated` in
+[`src/guides.ts`](src/guides.ts) for a guide): the sitemap gives these dates to search
 engines.
 
 Routes: French at the root, English under `/en`. On Vercel, `/fr` redirects to
@@ -62,10 +63,22 @@ the root ([`vercel.json`](vercel.json)).
 /press       /en/press     press kit
 /privacy     /en/privacy   privacy policy
 /terms       /en/terms     terms of use
+/guides/…                  guides, in French only
 ```
 
 Adding a language means adding a catalogue to `src/i18n` plus one thin page per
 route; the page structure itself is shared in `src/components/Home.astro`.
+
+### Guides
+
+Each guide is one page in `src/pages/guides/`, in the `src/layouts/Guide.astro`
+layout, listed in `src/guides.ts`: the footer (French pages) and the sitemap
+follow that list. Their text sits in the page, not in `src/i18n`, because they
+have no English version. `translated={false}` keeps the page from advertising
+one. `public/llms.txt` is written by hand: add the guide there too.
+
+They quote the labels of Apple's settings: check the steps again when a new iOS
+comes out.
 
 ### Legal pages
 
