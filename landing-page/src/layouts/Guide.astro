@@ -1,0 +1,237 @@
+---
+import Base from './Base.astro';
+import AppStoreButton from '../components/AppStoreButton.astro';
+import { t, localePath } from '../i18n';
+import type { Guide } from '../guides';
+
+interface Props {
+  guide: Guide;
+  /** The <title> and meta description. */
+  title: string;
+  description: string;
+  heading: string;
+  /** Questions shown at the end, also given to search engines. */
+  faqs: readonly { q: string; a: string }[];
+}
+const { guide, title, description, heading, faqs } = Astro.props;
+const lang = 'fr' as const;
+
+const updated = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(new Date(guide.updated));
+
+// The article, its place in the site and its questions, tied to the publisher
+// Base.astro describes on every page (#org).
+const site = new URL('/', Astro.site).href;
+const url = new URL(guide.path, Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: heading,
+      description,
+      image: new URL('/og.jpg', Astro.site).href,
+      datePublished: guide.published,
+      dateModified: guide.updated,
+      inLanguage: lang,
+      mainEntityOfPage: url,
+      author: { '@id': `${site}#org` },
+      publisher: { '@id': `${site}#org` },
+      isPartOf: { '@id': `${site}#website` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Hydravia', item: site },
+        { '@type': 'ListItem', position: 2, name: guide.title, item: url },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
+---
+
+<Base title={title} description={description} lang={lang} path={guide.path} translated={false}>
+  <article class="guide">
+    <div class="wrap inner">
+      <a class="back" href={localePath(lang)}>← {t(lang, 'common.backHome')}</a>
+      <h1>{heading}</h1>
+      <p class="updated">{t(lang, 'common.updated')} : {updated}</p>
+
+      <div class="prose">
+        <slot />
+
+        <h2 id="questions">Questions fréquentes</h2>
+        {
+          faqs.map((f) => (
+            <>
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </>
+          ))
+        }
+      </div>
+
+      <aside class="cta">
+        <div>
+          <p class="cta-title">Hydravia</p>
+          <p>{t(lang, 'hero.body')}</p>
+        </div>
+        <AppStoreButton label={t(lang, 'hero.cta')} soon={t(lang, 'hero.soon')} />
+      </aside>
+
+      <div class="prose sources">
+        <slot name="sources" />
+      </div>
+    </div>
+  </article>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
+</Base>
+
+<style>
+  .guide {
+    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 96px);
+  }
+  .inner > * {
+    max-width: var(--readw);
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 28px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--primary-dark);
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    margin-bottom: 10px;
+  }
+  .updated {
+    margin: 0 0 32px;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  .prose :global(h2) {
+    font-size: clamp(23px, 3.4vw, 28px);
+    margin: 52px 0 14px;
+    scroll-margin-top: 85px;
+  }
+  .prose :global(h3) {
+    font-size: 18.5px;
+    margin: 30px 0 10px;
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    color: var(--text-secondary);
+  }
+  .prose :global(p) {
+    margin: 0 0 16px;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 18px;
+    padding-left: 24px;
+  }
+  .prose :global(li) {
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .prose :global(li::marker) {
+    color: var(--secondary-blue);
+    font-weight: 700;
+  }
+  .prose :global(strong) {
+    color: var(--text-primary);
+  }
+
+  /* The answer first, for a reader who only wants that. */
+  .prose :global(.short) {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-light);
+    padding: 22px 24px 8px;
+    margin-bottom: 24px;
+  }
+  .prose :global(.short p) {
+    color: var(--text-primary);
+  }
+  .prose :global(.note) {
+    border-left: 3px solid var(--accent-cyan);
+    padding-left: 16px;
+  }
+
+  /* Scrolls inside its own box rather than widening the page on a phone. */
+  .prose :global(.table) {
+    overflow-x: auto;
+    margin: 0 0 20px;
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .prose :global(thead th) {
+    background: var(--bg-element);
+  }
+  .prose :global(tbody th) {
+    font-weight: 600;
+  }
+  .prose :global(td) {
+    color: var(--text-secondary);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 28px;
+    margin-top: 52px;
+    padding: 26px 24px;
+    background: var(--bg-element);
+    border-radius: var(--r-lg);
+  }
+  .cta > div {
+    flex: 1 1 300px;
+  }
+  .cta p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 16px;
+  }
+  .cta .cta-title {
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .sources :global(h2) {
+    font-size: 19px;
+  }
+  .sources :global(p),
+  .sources :global(li) {
+    font-size: 15.5px;
+  }
+</style>

@@ -2,16 +2,20 @@
 import Logo from './Logo.astro';
 import { t, localePath, type Lang } from '../i18n';
 import ContactEmail from './ContactEmail.astro';
+import { GUIDES } from '../guides';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const year = new Date().getFullYear();
+
+// The guides are in French only (see src/guides.ts).
+const guides = lang === 'fr' ? GUIDES : [];
 ---
 
 <footer class="ft">
-  <div class="wrap ft-in">
+  <div class:list={['wrap', 'ft-in', guides.length > 0 && 'with-guides']}>
     <div class="ft-brand">
       <a href={localePath(lang)} class="brand" aria-label="Hydravia">
         <Logo size={36} color="#fff" />
@@ -19,6 +23,17 @@ const year = new Date().getFullYear();
       </a>
       <p class="tagline">{t(lang, 'footer.tagline')}</p>
     </div>
+
+    {
+      guides.length > 0 && (
+        <nav class="ft-nav" aria-label="Guides">
+          <h2>Guides</h2>
+          {guides.map((g) => (
+            <a href={g.path}>{g.title}</a>
+          ))}
+        </nav>
+      )
+    }
 
     <nav class="ft-nav" aria-label={t(lang, 'footer.legal')}>
       <h2>{t(lang, 'footer.legal')}</h2>
@@ -50,6 +65,9 @@ const year = new Date().getFullYear();
     grid-template-columns: 2fr 1fr 1fr;
     gap: 40px;
     padding-bottom: 40px;
+  }
+  .with-guides {
+    grid-template-columns: 2fr 1.2fr 1fr 1fr;
   }
   .brand {
     display: inline-flex;
@@ -101,7 +119,8 @@ const year = new Date().getFullYear();
   }
 
   @media (max-width: 720px) {
-    .ft-in {
+    .ft-in,
+    .with-guides {
       grid-template-columns: 1fr 1fr;
     }
     .ft-brand {

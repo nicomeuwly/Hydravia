@@ -4,6 +4,8 @@ import { t, localePath, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
+  /** The page the language switch leads to: "" (home) when the current one
+   * has no translation. */
   path?: string;
 }
 const { lang, path = '' } = Astro.props;
@@ -24,10 +26,10 @@ const otherHref = localePath(other, path);
     </a>
 
     <nav class="nav" aria-label="Navigation">
-      <a href={`${home === '/' ? '' : home}#how`}>{t(lang, 'nav.how')}</a>
-      <a href={`${home === '/' ? '' : home}#features`}>{t(lang, 'nav.features')}</a>
-      <a href={`${home === '/' ? '' : home}#pricing`} class="keep">{t(lang, 'nav.pricing')}</a>
-      <a href={`${home === '/' ? '' : home}#faq`}>{t(lang, 'nav.faq')}</a>
+      <a href={`${home}#how`}>{t(lang, 'nav.how')}</a>
+      <a href={`${home}#features`}>{t(lang, 'nav.features')}</a>
+      <a href={`${home}#pricing`} class="keep">{t(lang, 'nav.pricing')}</a>
+      <a href={`${home}#faq`}>{t(lang, 'nav.faq')}</a>
       <a
         href={otherHref}
         class="lang"
