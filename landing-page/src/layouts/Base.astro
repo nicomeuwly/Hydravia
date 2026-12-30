@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { t, type Lang } from '../i18n';
+import { t, localePath, type Lang } from '../i18n';
 import { APP_STORE_ID, APP_STORE_URL, CONTACT_EMAIL, LEGAL_ENTITY } from '../config';
 import Analytics from '@vercel/analytics/astro'
 
@@ -12,16 +12,24 @@ interface Props {
   lang: Lang;
   /** Path without the language prefix, e.g. "/privacy". "" for the home page. */
   path?: string;
-  /** False for a page that exists in `lang` only: nothing may then point at
-   * the other language's address, which would be a 404. */
-  translated?: boolean;
+  /** The page's full address in each language, when it isn't `path` with the
+   * language prefix. A language left out has no version of the page, and
+   * nothing then points at one: it would be a 404. */
+  paths?: Partial<Record<Lang, string>>;
 }
 
-const { title, description, lang, path = '', translated = true } = Astro.props;
+const { title, description, lang, path = '' } = Astro.props;
+const paths = Astro.props.paths ?? { fr: localePath('fr', path), en: localePath('en', path) };
 
-const canonical = new URL(lang === 'fr' ? path || '/' : `/en${path}`, Astro.site);
-const altFr = new URL(path || '/', Astro.site);
-const altEn = new URL(`/en${path}`, Astro.site);
+const canonical = new URL(paths[lang] ?? localePath(lang, path), Astro.site);
+const alternates =
+  paths.fr && paths.en
+    ? [
+        { hreflang: 'fr', href: paths.fr },
+        { hreflang: 'en', href: paths.en },
+        { hreflang: 'x-default', href: paths.en },
+      ]
+    : [];
 const ogImage = new URL(lang === 'fr' ? '/og.jpg' : '/og-en.jpg', Astro.site);
 const site = new URL('/', Astro.site).href;
 
@@ -65,9 +73,11 @@ const entity = {
 
     <!-- Both languages advertised to crawlers. x-default, for readers of any
          other language, points at EN: more of them read it than French. -->
-    {translated && <link rel="alternate" hreflang="fr" href={altFr} />}
-    {translated && <link rel="alternate" hreflang="en" href={altEn} />}
-    {translated && <link rel="alternate" hreflang="x-default" href={altEn} />}
+    {
+      alternates.map((a) => (
+        <link rel="alternate" hreflang={a.hreflang} href={new URL(a.href, Astro.site)} />
+      ))
+    }
 
     <!-- The font is render-blocking-ish for the headline, so fetch it early. -->
     <link
@@ -109,7 +119,7 @@ const entity = {
   </head>
   <body>
     <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>
-    <Header lang={lang} path={translated ? path : ''} />
+    <Header lang={lang} otherHref={paths[lang === 'fr' ? 'en' : 'fr']} />
     <main id="main">
       <slot />
     </main>

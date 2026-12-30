@@ -10,8 +10,7 @@ interface Props {
 const { lang } = Astro.props;
 const year = new Date().getFullYear();
 
-// The guides are in French only (see src/guides.ts).
-const guides = lang === 'fr' ? GUIDES : [];
+const guides = GUIDES.flatMap((g) => g[lang] ?? []);
 ---
 
 <footer class="ft">

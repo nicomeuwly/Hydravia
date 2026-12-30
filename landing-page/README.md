@@ -63,7 +63,7 @@ the root ([`vercel.json`](vercel.json)).
 /press       /en/press     press kit
 /privacy     /en/privacy   privacy policy
 /terms       /en/terms     terms of use
-/guides/…                  guides, in French only
+/guides/…    /en/guides/…  guides, each language with its own address
 ```
 
 Adding a language means adding a catalogue to `src/i18n` plus one thin page per
@@ -71,11 +71,12 @@ route; the page structure itself is shared in `src/components/Home.astro`.
 
 ### Guides
 
-Each guide is one page in `src/pages/guides/`, in the `src/layouts/Guide.astro`
-layout, listed in `src/guides.ts`: the footer (French pages) and the sitemap
-follow that list. Their text sits in the page, not in `src/i18n`, because they
-have no English version. `translated={false}` keeps the page from advertising
-one. `public/llms.txt` is written by hand: add the guide there too.
+Each guide is one page per language, in `src/pages/guides/` and
+`src/pages/en/guides/`, in the `src/layouts/Guide.astro` layout. `src/guides.ts`
+lists them with their addresses: the footer, the sitemap, `hreflang` and the
+language switch follow that list, and a guide can exist in French alone. The
+text sits in the page, not in `src/i18n`: change both versions together.
+`public/llms.txt` is written by hand: add the guide there too.
 
 They quote the labels of Apple's settings: check the steps again when a new iOS
 comes out.
