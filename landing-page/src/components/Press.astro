@@ -1,0 +1,317 @@
+---
+import { t, localePath, type CopyKey, type Lang } from '../i18n';
+import { APP_STORE_URL, LEGAL_ENTITY, RELEASE_DATE } from '../config';
+import ContactEmail from './ContactEmail.astro';
+import files from '../press-files.json';
+
+/**
+ * The press kit, shared by /press and /en/press. Its downloads live in
+ * public/press/ and come from captures/build-press.mjs.
+ */
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const zip = lang === 'fr' ? 'hydravia-kit-presse.zip' : 'hydravia-press-kit.zip';
+const film = `hydravia-film-${lang}.mp4` as const;
+const size = (file: keyof typeof files) =>
+  `${Math.round(files[file] / 1e6)} ${lang === 'fr' ? 'Mo' : 'MB'}`;
+
+const released = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(RELEASE_DATE));
+
+const shots: { file: string; label: CopyKey; alt?: CopyKey }[] = [
+  { file: 'iphone-1-home', label: 'press.shot.home', alt: 'hero.shotAlt' },
+  { file: 'iphone-2-thirst', label: 'press.shot.thirst', alt: 'how.shotAlt' },
+  { file: 'iphone-3-dose', label: 'press.shot.dose', alt: 'how.doseAlt' },
+  { file: 'iphone-4-history', label: 'press.shot.history', alt: 'feat.streakAlt' },
+  { file: 'iphone-5-widgets', label: 'press.shot.widgets', alt: 'every.widgetAlt' },
+  { file: 'watch-1-today', label: 'press.shot.watchToday' },
+  { file: 'watch-2-pour', label: 'press.shot.watchPour' },
+  { file: 'watch-3-week', label: 'press.shot.watchWeek' },
+];
+const points = ['press.point1', 'press.point2', 'press.point3', 'press.point4'] as const;
+---
+
+<div class="wrap press">
+  <header class="top">
+    <h1>{t(lang, 'press.title')}</h1>
+    <p class="lead">{t(lang, 'press.lead')}</p>
+    <p class="actions">
+      <a class="btn" href={`/press/${zip}`} download>{t(lang, 'press.zip')} <span>zip, {size(zip)}</span></a>
+      <a href={APP_STORE_URL}>{t(lang, 'press.appStore')}</a>
+    </p>
+    <p class="use">{t(lang, 'press.use')}</p>
+  </header>
+
+  <div class="cols">
+    <section>
+      <h2>{t(lang, 'press.texts.title')}</h2>
+      <h3>{t(lang, 'press.short.title')}</h3>
+      <p>{t(lang, 'press.short.body')}</p>
+      <h3>{t(lang, 'press.long.title')}</h3>
+      <p>{t(lang, 'press.long.body')}</p>
+      <h3>{t(lang, 'press.points.title')}</h3>
+      <ul>{points.map((key) => <li>{t(lang, key)}</li>)}</ul>
+    </section>
+
+    <section>
+      <h2>{t(lang, 'press.facts.title')}</h2>
+      <dl>
+        <dt>{t(lang, 'press.fact.category')}</dt>
+        <dd>{t(lang, 'press.fact.categoryValue')}</dd>
+        <dt>{t(lang, 'press.fact.release')}</dt>
+        <dd><time datetime={RELEASE_DATE}>{lang === 'fr' ? released.replace(/^1 /, '1er ') : released}</time></dd>
+        <dt>{t(lang, 'press.fact.devices')}</dt>
+        <dd>{t(lang, 'press.fact.devicesValue')}</dd>
+        <dt>{t(lang, 'press.fact.languages')}</dt>
+        <dd>{t(lang, 'press.fact.languagesValue')}</dd>
+        <dt>{t(lang, 'press.fact.price')}</dt>
+        <dd>
+          {t(lang, 'press.fact.priceFree')}<br />
+          {t(lang, 'press.fact.pricePro')}{lang === 'fr' ? ' : ' : ': '}{t(lang, 'price.cmp.proPrice')}
+        </dd>
+        <dt>{t(lang, 'press.fact.data')}</dt>
+        <dd>
+          {t(lang, 'press.fact.dataValue')}
+          <a href={localePath(lang, '/privacy')}>{t(lang, 'privacy.link')}</a>
+        </dd>
+        <dt>{t(lang, 'press.fact.publisher')}</dt>
+        <dd>{LEGAL_ENTITY}, {t(lang, 'press.fact.publisherPlace')}</dd>
+      </dl>
+    </section>
+  </div>
+
+  <section>
+    <h2>{t(lang, 'press.shots.title')}</h2>
+    <p class="intro">{t(lang, 'press.shots.body')}</p>
+    <ul class="shots">
+      {
+        shots.map(({ file, label, alt }) => {
+          const watch = file.startsWith('watch');
+          return (
+            <li>
+              <img
+                src={`/shots/${lang}/mockup-${file}.webp`}
+                alt={t(lang, alt ?? label)}
+                width={watch ? 567 : 900}
+                height={watch ? 891 : 1837}
+                loading="lazy"
+                decoding="async"
+              />
+              <p>{t(lang, label)}</p>
+              <a href={`/press/hydravia-${file}-${lang}.jpg`} download aria-label={`${t(lang, 'press.download')}, ${t(lang, label)}`}>
+                {t(lang, 'press.download')}
+              </a>
+            </li>
+          );
+        })
+      }
+      <li>
+        <img class="icon" src="/icon-180.png" alt={t(lang, 'press.shot.icon')} width="180" height="180" loading="lazy" />
+        <p>{t(lang, 'press.shot.icon')}</p>
+        <a href="/press/hydravia-icon.png" download aria-label={`${t(lang, 'press.download')}, ${t(lang, 'press.shot.icon')}`}>
+          {t(lang, 'press.download')}
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="film">
+    <video
+      controls
+      playsinline
+      preload="none"
+      poster={`/press/hydravia-film-${lang}.webp`}
+      width="1080"
+      height="1920"
+      aria-label={t(lang, 'press.film.title')}
+      src={`/press/${film}`}
+    ></video>
+    <div>
+      <h2>{t(lang, 'press.film.title')}</h2>
+      <p>{t(lang, 'press.film.body')}</p>
+      <p><a href={`/press/${film}`} download>{t(lang, 'press.film.cta')}</a> (mp4, {size(film)})</p>
+      <h2>{t(lang, 'press.contact.title')}</h2>
+      <p>{t(lang, 'press.contact.body')} <ContactEmail />{t(lang, 'press.contact.end')}</p>
+    </div>
+  </section>
+</div>
+
+<style>
+  .press {
+    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 96px);
+  }
+  .top > * {
+    max-width: var(--readw);
+  }
+  h1 {
+    font-size: clamp(34px, 6vw, 52px);
+    margin-bottom: 14px;
+  }
+  .lead {
+    margin: 0;
+    font-size: 19px;
+    color: var(--text-secondary);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin: 28px 0 16px;
+  }
+  .btn {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding: 15px 24px;
+    border-radius: var(--r-md);
+    background: var(--primary-dark);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.12s var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn span {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .use {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+
+  section {
+    margin-top: clamp(44px, 6vw, 68px);
+  }
+  h2 {
+    font-size: 26px;
+    margin-bottom: 16px;
+  }
+  h3 {
+    font-size: 17px;
+    margin: 24px 0 6px;
+  }
+  section p,
+  section li,
+  dd {
+    color: var(--text-secondary);
+  }
+  section p {
+    margin: 0 0 12px;
+  }
+  .cols ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .cols li {
+    margin-bottom: 6px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0 clamp(32px, 6vw, 72px);
+  }
+  dl {
+    margin: 0;
+    font-size: 16px;
+  }
+  dt {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+  }
+  dd {
+    margin: 0 0 12px;
+  }
+
+  .intro {
+    max-width: var(--readw);
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0 24px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Image, name and link line up across a row, whatever their heights. */
+  .shots li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    margin-bottom: 32px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .shots img {
+    width: 100%;
+    height: auto;
+    align-self: end;
+    margin-bottom: 14px;
+  }
+  .shots .icon {
+    width: 72%;
+    margin-inline: auto;
+    border-radius: 22.5%;
+  }
+  .shots p {
+    margin: 0 0 4px;
+    color: var(--text-primary);
+  }
+  /* A finger-sized target for a short link. */
+  .shots a {
+    justify-self: start;
+    padding-block: 6px;
+  }
+
+  .film {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    align-items: center;
+    gap: clamp(28px, 6vw, 72px);
+  }
+  .film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-xl);
+  }
+  .film div {
+    max-width: 520px;
+  }
+  .film h2:not(:first-child) {
+    margin-top: 40px;
+  }
+
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .shots {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .shots {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .film {
+      grid-template-columns: 1fr;
+    }
+    .film video {
+      max-width: 280px;
+    }
+  }
+</style>

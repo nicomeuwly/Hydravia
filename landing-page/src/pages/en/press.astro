@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Press from '../../components/Press.astro';
+
+const lang = 'en' as const;
+---
+
+<Base
+  lang={lang}
+  path="/press"
+  title="Hydravia press kit: texts, screenshots and film"
+  description="Everything needed to write about Hydravia, the iPhone and Apple Watch app that locks your apps until you drink water: texts, facts, screenshots, icon, film."
+>
+  <Press lang={lang} />
+</Base>
