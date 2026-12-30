@@ -7,7 +7,7 @@ interface Props {
   title: string;
   description: string;
   lang: Lang;
-  path: string;
+  path: keyof typeof LEGAL_UPDATED;
   heading: string;
 }
 const { title, description, lang, path, heading } = Astro.props;
@@ -16,7 +16,7 @@ const updated = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
-}).format(new Date(LEGAL_UPDATED));
+}).format(new Date(LEGAL_UPDATED[path]));
 ---
 
 <Base title={title} description={description} lang={lang} path={path}>

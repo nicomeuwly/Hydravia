@@ -11,17 +11,18 @@ const lang = 'en' as const;
   path="/privacy"
   heading="Privacy Policy"
   title="Privacy Policy · Hydravia"
-  description="How Hydravia handles your data: local history, location for weather, subscriptions. No account, no trackers."
+  description="How Hydravia handles your data: local history, location for weather, subscriptions, website statistics. No account, no ad trackers."
 >
   <p>
     Hydravia is built to work without an account and without a server. Almost
     everything stays on your phone. This page sets out exactly what stays local, the
-    few cases where something is sent to a third party, and why.
+    few cases where something is sent to a third party, and why. It also covers this
+    website, in section 6.
   </p>
 
   <h2>1. Who is responsible</h2>
   <p>
-    The app is published by {LEGAL_ENTITY}, as a private individual, at
+    The app and this website are published by {LEGAL_ENTITY}, as a private individual, at
     {LEGAL_ADDRESS}, Switzerland. For any question about your data,
     write to <ContactEmail />.
   </p>
@@ -97,15 +98,52 @@ const lang = 'en' as const;
     No receipt, no identifier and none of your hydration data is sent to us.
   </p>
 
-  <h2>6. What we do not do</h2>
+  <h2>6. This website</h2>
+  <p>
+    Sections 2 to 5 are about the app. This one is about the website
+    www.hydravia.app, hosted by <strong>Vercel Inc.</strong> (United States). As with any
+    website, the host receives your IP address and the address of the page you ask for;
+    it could not send you the page otherwise.
+  </p>
+  <p>
+    To know how many visits the site gets and where they come from, we use
+    <strong>Vercel Web Analytics</strong>. For each page view, this tool records:
+  </p>
+  <ul>
+    <li>the address of the page, the date and the time;</li>
+    <li>the web page that led you here, if there is one;</li>
+    <li>your approximate location: country, region and city;</li>
+    <li>your device type, operating system and browser, with their versions.</li>
+  </ul>
+  <p>
+    This tool sets no cookies and stores nothing on your device. According to Vercel,
+    visits are counted with an identifier computed from the request, the session is
+    discarded after 24 hours, and the statistics are not tied to any person or IP
+    address. They cannot be used to follow you from one website to another, and nothing
+    links them to your use of the app.
+  </p>
+  <p>
+    This processing rests on our legitimate interest in measuring the site's audience.
+    The data may be processed in the United States: Vercel states that it adheres to the
+    Data Privacy Framework agreed between the United States and the European Union, and
+    to its Swiss counterpart. Details are in
+    <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noopener noreferrer" target="_blank">Vercel's documentation</a>.
+  </p>
+  <p>
+    To stay out of these statistics, you can use a content blocker: the site works the
+    same way without this tool.
+  </p>
+
+  <h2>7. What we do not do</h2>
   <ul>
     <li>No user account, so no email address or password is collected.</li>
-    <li>No advertising trackers and no behavioural analytics SDK.</li>
+    <li>No advertising trackers, in the app or on this website.</li>
+    <li>No analytics tool in the app.</li>
     <li>No selling or sharing of data for commercial purposes.</li>
     <li>No advertising profiling and no cross-app tracking.</li>
   </ul>
 
-  <h2>7. Recipients at a glance</h2>
+  <h2>8. Recipients at a glance</h2>
   <table>
     <thead>
       <tr>
@@ -125,15 +163,21 @@ const lang = 'en' as const;
         <td>Payment and subscription data</td>
         <td>Only when purchasing or restoring</td>
       </tr>
+      <tr>
+        <td>Vercel</td>
+        <td>IP address, page viewed, referring page, approximate location, device type</td>
+        <td>Only when you visit this website</td>
+      </tr>
     </tbody>
   </table>
 
-  <h2>8. Your rights</h2>
+  <h2>9. Your rights</h2>
   <p>
-    Under the GDPR you have rights of access, rectification, erasure, restriction and
-    portability over your personal data. Because Hydravia holds no database about
-    you, most of these rights are exercised directly on your phone: your data is on
-    your device, and you can view or delete it whenever you want.
+    Under the GDPR you have rights of access, rectification, erasure, restriction,
+    objection and portability over your personal data. For the app, because Hydravia
+    holds no database about you, most of these rights are exercised directly on your
+    phone: your data is on your device, and you can view or delete it whenever you want.
+    For the website, the statistics do not let us tell which visits are yours.
   </p>
   <p>
     For any request about your data, write to
@@ -141,15 +185,15 @@ const lang = 'en' as const;
     to lodge a complaint with the data protection authority in your country.
   </p>
 
-  <h2>9. Children</h2>
+  <h2>10. Children</h2>
   <p>
     Hydravia is not directed at children under 13 and does not knowingly collect
     their data.
   </p>
 
-  <h2>10. Changes</h2>
+  <h2>11. Changes</h2>
   <p>
-    This policy may change as the app evolves. The last updated date appears at the
+    This policy may change as the app or this website evolves. The last updated date appears at the
     top of this page; for any significant change we will say so in the app.
   </p>
 </Legal>
