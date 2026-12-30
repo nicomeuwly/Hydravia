@@ -65,6 +65,12 @@ export const LEGAL_UPDATED = {
  * whenever its copy or its screenshots change. */
 export const HOME_UPDATED = '2026-12-30';
 
+/** When the press page's texts, images or film last changed, for the sitemap. */
+export const PRESS_UPDATED = '2026-12-30';
+
+/** The day the app came out on the App Store. */
+export const RELEASE_DATE = '2026-12-01';
+
 /** Subscription products, mirroring App Store Connect (StoreKit 2). */
 export const PRODUCTS = {
   monthly: 'com.nicomeuwly.hydravia.pro.monthly',

@@ -50,14 +50,16 @@ than rendering `undefined`. This mirrors how the app's own `src/core/i18n`
 works.
 
 When the home page's copy or screenshots change, update `HOME_UPDATED` in
-[`src/config.ts`](src/config.ts) (`LEGAL_UPDATED` for the legal pages): the
-sitemap gives these dates to search engines.
+[`src/config.ts`](src/config.ts) (`LEGAL_UPDATED` for the legal pages,
+`PRESS_UPDATED` for the press kit): the sitemap gives these dates to search
+engines.
 
 Routes: French at the root, English under `/en`. On Vercel, `/fr` redirects to
 the root ([`vercel.json`](vercel.json)).
 
 ```
 /            /en           home
+/press       /en/press     press kit
 /privacy     /en/privacy   privacy policy
 /terms       /en/terms     terms of use
 ```
@@ -70,9 +72,11 @@ route; the page structure itself is shared in `src/components/Home.astro`.
 Written to describe what the app **actually** does, verified against the app
 source rather than boilerplate. In particular:
 
-- Coordinates *are* sent to Open-Meteo when location is granted, and the
-  purchase receipt *is* sent to RevenueCat. "Nothing leaves your phone" would be
-  false, so the privacy policy says exactly what goes where, in a table.
+- Coordinates *are* sent to Open-Meteo when location is granted. "Nothing
+  leaves your phone" would be false, so the privacy policy says exactly what
+  goes where, in a table.
+- Purchases go through Apple alone: the app checks them on the device with
+  StoreKit 2, and no receipt is sent to us or to a third party.
 - The website section covers Vercel, which hosts the site and counts its visits
   (Vercel Web Analytics, added in `src/layouts/Base.astro`): page views only.
   Its script sets no cookie and stores nothing on the device as long as the
@@ -107,6 +111,21 @@ The script draws each `mockup-*.png`, converts it to webp and copies it to
 
 The share images (`public/og.jpg`, `public/og-en.jpg`, 1200×630) use the home
 mockup: `captures/build-og.sh` draws them again.
+
+### Press kit
+
+The downloads of `/press` are in `public/press/`. After the mockups change, or
+the app icon:
+
+```bash
+node captures/build-press.mjs
+```
+
+It writes one JPEG per capture, the icon, one zip per language and the file
+sizes the page shows (`src/press-files.json`). The film is encoded from the
+full-quality one, which stays out of git: see `captures/encode-film.swift`.
+Update the facts in `src/i18n` (`press.*`) when prices, languages or the
+required iOS version change.
 
 ## Design
 

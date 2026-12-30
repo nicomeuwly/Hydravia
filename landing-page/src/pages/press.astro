@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Press from '../components/Press.astro';
+
+const lang = 'fr' as const;
+---
+
+<Base
+  lang={lang}
+  path="/press"
+  title="Kit presse Hydravia : textes, captures et film de l’app"
+  description="De quoi parler d’Hydravia, l’app iPhone et Apple Watch qui bloque les apps jusqu’à ce que l’on boive : textes, faits, captures, icône et film."
+>
+  <Press lang={lang} />
+</Base>

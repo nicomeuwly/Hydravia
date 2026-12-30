@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { LANGS, localePath } from '../i18n';
-import { HOME_UPDATED, LEGAL_UPDATED } from '../config';
+import { HOME_UPDATED, LEGAL_UPDATED, PRESS_UPDATED } from '../config';
 
 /**
  * Sitemap generated from the route list rather than hand-maintained, so a new
@@ -8,13 +8,12 @@ import { HOME_UPDATED, LEGAL_UPDATED } from '../config';
  * alternates, which is how Google learns the two language versions are the
  * same page rather than duplicates.
  */
-const PAGES = ['', '/privacy', '/terms'] as const;
+const PAGES = ['', '/press', '/privacy', '/terms'] as const;
 
 /** When each page's content last changed, not when the site was last built:
  * Google stops trusting `lastmod` when it moves without the page moving.
  * (No `priority`: Google ignores it.) */
-const lastmod = (path: (typeof PAGES)[number]) =>
-  path === '' ? HOME_UPDATED : LEGAL_UPDATED[path];
+const LASTMOD = { '': HOME_UPDATED, '/press': PRESS_UPDATED, ...LEGAL_UPDATED };
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://www.hydravia.app');
@@ -29,7 +28,7 @@ export const GET: APIRoute = ({ site }) => {
 
       return `  <url>
     <loc>${abs(localePath(lang, path))}</loc>
-    <lastmod>${lastmod(path)}</lastmod>
+    <lastmod>${LASTMOD[path]}</lastmod>
 ${alternates}
   </url>`;
     }),

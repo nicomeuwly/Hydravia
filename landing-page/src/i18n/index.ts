@@ -225,10 +225,75 @@ export const fr = {
   'footer.terms': 'Conditions d’utilisation',
   'footer.support': 'Support',
   'footer.contact': 'Nous contacter',
+  'footer.press': 'Presse',
   'footer.rights': 'Tous droits réservés.',
 
   'common.backHome': 'Retour à l’accueil',
   'common.updated': 'Dernière mise à jour',
+
+  // ── Press kit ─────────────────────────────────────────────────────────────
+  // Read by journalists, so neither "tu" nor "vous": neutral wording that can
+  // be pasted into an article.
+  'press.title': 'Kit presse',
+  'press.lead':
+    'De quoi parler d’Hydravia sans attendre de réponse : des textes à reprendre, les faits, des captures, l’icône et un film.',
+  'press.zip': 'Télécharger les images',
+  'press.appStore': 'Voir sur l’App Store',
+  'press.use': 'Textes, images et film sont libres d’utilisation pour parler d’Hydravia.',
+
+  'press.texts.title': 'À reprendre tel quel',
+  'press.short.title': 'En une phrase',
+  'press.short.body':
+    'Hydravia est une app iPhone et Apple Watch qui verrouille les apps que l’on a choisies à l’heure du rappel, jusqu’à ce que l’on boive.',
+  'press.long.title': 'En un paragraphe',
+  'press.long.body':
+    'À l’heure du rappel, les apps que l’on a choisies se verrouillent. Hydravia pose une question sur la soif, propose une quantité d’eau, et tout se débloque une fois le verre confirmé. Pas de photo à prendre, pas de compte à créer. Le verrou s’appuie sur Temps d’écran, le système d’Apple, et ne tombe jamais en dehors des heures actives. Hydravia est conçu et développé à Cugy, dans le canton de Fribourg, par Nicolas Meuwly, à titre indépendant.',
+  'press.points.title': 'À retenir',
+  'press.point1': 'Un rappel se balaie, un verrou non : c’est l’idée de départ.',
+  'press.point2': 'Ni caméra, ni selfie, ni photo du verre. L’app ne vérifie pas que l’on boit : elle fait confiance.',
+  'press.point3':
+    'La quantité tient compte du poids, de ce qui a déjà été bu, de la soif et, avec Pro, de la météo.',
+  'press.point4': 'Hydravia n’est pas un dispositif médical et ne remplace pas l’avis d’un professionnel de santé.',
+
+  'press.facts.title': 'Les faits',
+  'press.fact.category': 'Catégorie',
+  'press.fact.categoryValue': 'Forme et santé',
+  'press.fact.release': 'Sortie',
+  'press.fact.devices': 'Appareils',
+  'press.fact.devicesValue': 'iPhone avec iOS 26, Apple Watch en option avec watchOS 26',
+  'press.fact.languages': 'Langues',
+  'press.fact.languagesValue': 'Français, anglais, allemand, espagnol',
+  'press.fact.price': 'Prix',
+  'press.fact.priceFree': 'Gratuit pour commencer, avec le verrou sur une app.',
+  'press.fact.pricePro': 'Hydravia Pro',
+  'press.fact.data': 'Données',
+  'press.fact.dataValue':
+    'Ni compte ni traqueur publicitaire. L’historique reste sur l’iPhone et la montre.',
+  'press.fact.publisher': 'Éditeur',
+  'press.fact.publisherPlace': 'Cugy (Fribourg), Suisse',
+
+  'press.shots.title': 'Captures et icône',
+  'press.shots.body':
+    'Chaque image se télécharge seule, sans le cadre de l’appareil. Le dossier complet contient aussi les versions avec cadre, sur fond transparent.',
+  'press.shot.home': 'L’eau du jour',
+  'press.shot.thirst': 'La question sur la soif',
+  'press.shot.dose': 'La quantité proposée',
+  'press.shot.history': 'La régularité',
+  'press.shot.widgets': 'Le widget',
+  'press.shot.watchToday': 'Apple Watch : l’eau du jour',
+  'press.shot.watchPour': 'Apple Watch : verser un verre (Pro)',
+  'press.shot.watchWeek': 'Apple Watch : la semaine',
+  'press.shot.icon': 'L’icône',
+  'press.download': 'Télécharger',
+
+  'press.film.title': 'Le film',
+  'press.film.body':
+    '« Une gorgée d’abord », 29 secondes, vertical (1080 × 1920), avec musique. C’est un film d’animation : les écrans de l’app y sont redessinés.',
+  'press.film.cta': 'Télécharger le film',
+
+  'press.contact.title': 'Contact',
+  'press.contact.body': 'Pour une question, une interview ou une autre image, écrire à',
+  'press.contact.end': '. C’est la personne qui fait l’app qui répond.',
 } as const;
 
 export type CopyKey = keyof typeof fr;
@@ -426,10 +491,72 @@ export const en: Catalogue = {
   'footer.terms': 'Terms of Use',
   'footer.support': 'Support',
   'footer.contact': 'Contact us',
+  'footer.press': 'Press',
   'footer.rights': 'All rights reserved.',
 
   'common.backHome': 'Back to home',
   'common.updated': 'Last updated',
+
+  'press.title': 'Press kit',
+  'press.lead':
+    'Everything needed to write about Hydravia without waiting for a reply: ready-made texts, the facts, screenshots, the icon and a film.',
+  'press.zip': 'Download the images',
+  'press.appStore': 'See it on the App Store',
+  'press.use': 'Texts, images and film are free to use when writing about Hydravia.',
+
+  'press.texts.title': 'Ready to use',
+  'press.short.title': 'In one sentence',
+  'press.short.body':
+    'Hydravia is an iPhone and Apple Watch app that locks the apps of your choice when a reminder lands, until you drink water.',
+  'press.long.title': 'In one paragraph',
+  'press.long.body':
+    'When a reminder lands, the apps people have picked lock. Hydravia asks one question about thirst, suggests an amount of water, and everything opens again once the glass is confirmed. No photo to take, no account to create. The lock relies on Screen Time, Apple’s own system, and never lands outside active hours. Hydravia is designed and built in Cugy, in the canton of Fribourg, Switzerland, by Nicolas Meuwly, independently.',
+  'press.points.title': 'Worth knowing',
+  'press.point1': 'You can swipe a reminder away, not a lock: that is where the idea came from.',
+  'press.point2': 'No camera, no selfie, no photo of the glass. The app does not check that people drink: it takes their word for it.',
+  'press.point3':
+    'The amount depends on body weight, what has already been drunk, thirst and, with Pro, the weather.',
+  'press.point4': 'Hydravia is not a medical device and does not replace advice from a health professional.',
+
+  'press.facts.title': 'The facts',
+  'press.fact.category': 'Category',
+  'press.fact.categoryValue': 'Health & Fitness',
+  'press.fact.release': 'Released',
+  'press.fact.devices': 'Devices',
+  'press.fact.devicesValue': 'iPhone with iOS 26, optionally Apple Watch with watchOS 26',
+  'press.fact.languages': 'Languages',
+  'press.fact.languagesValue': 'English, French, German, Spanish',
+  'press.fact.price': 'Price',
+  'press.fact.priceFree': 'Free to start, with the lock on one app.',
+  'press.fact.pricePro': 'Hydravia Pro',
+  'press.fact.data': 'Data',
+  'press.fact.dataValue':
+    'No account, no advertising tracker. The history stays on the iPhone and the watch.',
+  'press.fact.publisher': 'Publisher',
+  'press.fact.publisherPlace': 'Cugy (Fribourg), Switzerland',
+
+  'press.shots.title': 'Screenshots and icon',
+  'press.shots.body':
+    'Each image downloads on its own, without the device frame. The full folder also has the framed versions, on a transparent background.',
+  'press.shot.home': 'Today’s water',
+  'press.shot.thirst': 'The thirst question',
+  'press.shot.dose': 'The suggested amount',
+  'press.shot.history': 'Consistency',
+  'press.shot.widgets': 'The widget',
+  'press.shot.watchToday': 'Apple Watch: today’s water',
+  'press.shot.watchPour': 'Apple Watch: pouring a glass (Pro)',
+  'press.shot.watchWeek': 'Apple Watch: the week',
+  'press.shot.icon': 'The icon',
+  'press.download': 'Download',
+
+  'press.film.title': 'The film',
+  'press.film.body':
+    '“A sip first”, 29 seconds, vertical (1080 × 1920), with music. It is an animated film: the app’s screens are redrawn in it.',
+  'press.film.cta': 'Download the film',
+
+  'press.contact.title': 'Contact',
+  'press.contact.body': 'For a question, an interview or another image, write to',
+  'press.contact.end': '. The person who makes the app answers.',
 };
 
 const CATALOGUES: Record<Lang, Catalogue> = { fr, en };
