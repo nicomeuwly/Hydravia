@@ -1,11 +1,12 @@
 ---
 import Base from './Base.astro';
 import AppStoreButton from '../components/AppStoreButton.astro';
-import { t, localePath } from '../i18n';
+import { t, localePath, type Lang } from '../i18n';
 import type { Guide } from '../guides';
 
 interface Props {
   guide: Guide;
+  lang: Lang;
   /** The <title> and meta description. */
   title: string;
   description: string;
@@ -13,19 +14,21 @@ interface Props {
   /** Questions shown at the end, also given to search engines. */
   faqs: readonly { q: string; a: string }[];
 }
-const { guide, title, description, heading, faqs } = Astro.props;
-const lang = 'fr' as const;
+const { guide, lang, title, description, heading, faqs } = Astro.props;
 
-const updated = new Intl.DateTimeFormat('fr-FR', {
+const page = guide[lang];
+if (!page) throw new Error(`src/guides.ts has no "${lang}" entry for this guide`);
+
+const updated = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
-}).format(new Date(guide.updated));
+}).format(new Date(page.updated));
 
 // The article, its place in the site and its questions, tied to the publisher
 // Base.astro describes on every page (#org).
 const site = new URL('/', Astro.site).href;
-const url = new URL(guide.path, Astro.site).href;
+const url = new URL(page.path, Astro.site).href;
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -33,9 +36,9 @@ const schema = {
       '@type': 'Article',
       headline: heading,
       description,
-      image: new URL('/og.jpg', Astro.site).href,
-      datePublished: guide.published,
-      dateModified: guide.updated,
+      image: new URL(lang === 'fr' ? '/og.jpg' : '/og-en.jpg', Astro.site).href,
+      datePublished: page.published,
+      dateModified: page.updated,
       inLanguage: lang,
       mainEntityOfPage: url,
       author: { '@id': `${site}#org` },
@@ -45,8 +48,8 @@ const schema = {
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Hydravia', item: site },
-        { '@type': 'ListItem', position: 2, name: guide.title, item: url },
+        { '@type': 'ListItem', position: 1, name: 'Hydravia', item: new URL(localePath(lang), Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: page.title, item: url },
       ],
     },
     {
@@ -61,17 +64,22 @@ const schema = {
 };
 ---
 
-<Base title={title} description={description} lang={lang} path={guide.path} translated={false}>
+<Base
+  title={title}
+  description={description}
+  lang={lang}
+  paths={{ fr: guide.fr?.path, en: guide.en?.path }}
+>
   <article class="guide">
     <div class="wrap inner">
       <a class="back" href={localePath(lang)}>← {t(lang, 'common.backHome')}</a>
       <h1>{heading}</h1>
-      <p class="updated">{t(lang, 'common.updated')} : {updated}</p>
+      <p class="updated">{t(lang, 'common.updated')}{lang === 'fr' ? ' : ' : ': '}{updated}</p>
 
       <div class="prose">
         <slot />
 
-        <h2 id="questions">Questions fréquentes</h2>
+        <h2 id="questions">{lang === 'fr' ? 'Questions fréquentes' : 'Frequently asked questions'}</h2>
         {
           faqs.map((f) => (
             <>

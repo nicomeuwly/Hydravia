@@ -1,0 +1,175 @@
+---
+import Guide from '../../../layouts/Guide.astro';
+import { INSTAGRAM_HOURS } from '../../../guides';
+
+// Same guide as the French page: keep the two in step. The iOS 27 steps were
+// followed on screen in French (iOS 27.2); the English labels are the ones in
+// that iOS version's own files. The iOS 26 steps come from Apple's guide.
+const faqs = [
+  {
+    q: 'Can I block only Instagram and keep my other apps?',
+    a: 'Yes, on iOS 27: put Instagram alone in a custom category, then leave that category out of the time window you choose. On iOS 26, Downtime blocks almost every app at once, so you have to add the ones you want to keep to Always Allowed.',
+  },
+  {
+    q: 'How do I block Instagram at night on iOS 27?',
+    a: 'A time window can’t run past midnight. Create two without Instagram, for example one from 10:00 PM to 11:59 PM and one from 12:00 AM to 7:00 AM.',
+  },
+  {
+    q: 'Does Instagram’s Sleep mode block the app?',
+    a: 'Meta doesn’t say so. Sleep mode turns off notifications, changes your activity status and auto-replies to direct messages. To stop the app from opening, use Screen Time.',
+  },
+  {
+    q: 'Is instagram.com blocked too?',
+    a: 'Apple says that on iOS 27, a Time Allowance also applies to the website an app declares. Check it in Safari during a blocked window.',
+  },
+  {
+    q: 'What if I forget my Screen Time passcode?',
+    a: 'You can reset it with your Apple Account, as long as you entered it when you created the passcode. So don’t skip that step.',
+  },
+];
+---
+
+<Guide
+  guide={INSTAGRAM_HOURS}
+  lang="en"
+  title="Block Instagram at certain times on iPhone (iOS 27 and 26)"
+  description="Block Instagram at the times you choose with your iPhone’s own settings, nothing to install: the steps for iOS 27 and iOS 26, and how to make it stick."
+  heading="How to block Instagram at certain times on iPhone"
+  faqs={faqs}
+>
+  <div class="short">
+    <p>
+      <strong>In short.</strong> Your iPhone can do it with no extra app. On iOS 27, open
+      <strong>Settings &gt; Screen Time</strong>, create a category that holds only Instagram, then
+      leave it out of the hours you choose in <strong>Screen Time Schedule</strong>. On iOS 26, use
+      <strong>Downtime</strong>.
+    </p>
+  </div>
+  <p>
+    To see which version you have, go to <strong>Settings &gt; General &gt; About</strong>. Apple
+    changed these menus in iOS 27, so older tutorials no longer match what you see.
+  </p>
+
+  <h2 id="ios-27">On iOS 27</h2>
+  <p>
+    Apple requires version 27 on all your Apple devices: iPhone, iPad, Mac and Apple Watch. If you
+    don’t see the menus below, follow the <a href="#ios-26">iOS 26 steps</a>.
+  </p>
+
+  <h3>1. Put Instagram in a category of its own</h3>
+  <ol>
+    <li>Open <strong>Settings &gt; Screen Time &gt; Time Allowances</strong>. The first time, tap <strong>Turn On App &amp; Website Activity</strong>.</li>
+    <li>Tap <strong>Manage Categories</strong>, then <strong>+</strong>, then <strong>Custom</strong>.</li>
+    <li>Name the category “Instagram” and tap <strong>Continue</strong>.</li>
+    <li>Select Instagram in the list of apps, then tap <strong>Continue</strong>.</li>
+    <li>When iOS asks which time windows allow it, leave <strong>All Day</strong> selected and continue.</li>
+    <li>On the <strong>Time Allowance</strong> screen, iOS suggests 30 minutes a day. Keep that limit if it suits you, or hold <strong>+</strong> until it reads <strong>Unlimited</strong> to block certain hours only.</li>
+  </ol>
+
+  <h3>2. Choose the hours without Instagram</h3>
+  <ol>
+    <li>Go back to <strong>Screen Time</strong>, open <strong>Screen Time Schedule</strong> and turn on <strong>Schedule</strong>.</li>
+    <li>Tap the <strong>All Day</strong> window. It runs from 6:00 AM to 11:00 PM: change it to 12:00 AM and 11:59 PM, then confirm.</li>
+    <li>Tap <strong>Add Time Window</strong>, give it a name and set the start and end, for example 1:00 PM to 2:00 PM.</li>
+    <li>Under <strong>Allowed Categories</strong>, leave <strong>Instagram</strong> unselected and <strong>All Others</strong> selected.</li>
+    <li>Confirm. iOS tells you it will split “All Day” in two around your window: tap <strong>OK</strong>.</li>
+  </ol>
+  <p class="note">
+    <strong>Don’t skip step 2.</strong> Outside the windows in your schedule, every app becomes
+    unavailable except those in Always Allowed. Keep the original hours and almost your whole iPhone
+    is blocked from 11:00 PM to 6:00 AM as well.
+  </p>
+  <p>
+    For different hours at the weekend, tap <strong>Add Schedule</strong> and choose the days.
+  </p>
+
+  <h2 id="ios-26">On iOS 26</h2>
+  <p>
+    Here, Downtime doesn’t target Instagram alone: it makes almost every app unavailable. You keep
+    the others by allowing them one by one.
+  </p>
+  <ol>
+    <li>Open <strong>Settings &gt; Screen Time</strong> and turn on <strong>App &amp; Website Activity</strong>.</li>
+    <li>In <strong>Always Allowed</strong>, add the apps you want to keep. Leave Instagram out.</li>
+    <li>Tap <strong>Downtime</strong>, then turn on <strong>Scheduled</strong>.</li>
+    <li>Choose <strong>Every Day</strong> or <strong>Customize Days</strong>, then the start and end times.</li>
+  </ol>
+  <p>
+    A reminder appears five minutes before. Without a passcode, you can dismiss Downtime and keep
+    using the app. With a Screen Time passcode, turn on <strong>Block at Downtime</strong> in the
+    Downtime settings: the app no longer opens.
+  </p>
+
+  <h2 id="limit">Block Instagram after a set amount of time</h2>
+  <p>If how long bothers you more than when, set a daily maximum:</p>
+  <ul>
+    <li><strong>iOS 27:</strong> in <strong>Time Allowances</strong>, move the slider of your Instagram category, for example to 30 minutes.</li>
+    <li><strong>iOS 26:</strong> in <strong>App Limits</strong>, tap <strong>Add Limit</strong>, pick Instagram inside its category, then the amount of time. With a passcode, turn on <strong>Block at End of Limit</strong>.</li>
+  </ul>
+
+  <h2 id="passcode">Make the block harder to get around</h2>
+  <p>
+    Without a passcode, a single switch turns the schedule off, and you know where it is. A Screen
+    Time passcode, different from your iPhone’s, protects these settings.
+  </p>
+  <ul>
+    <li><strong>iOS 27:</strong> open <strong>Settings &gt; Screen Time &gt; Passcode &amp; Management</strong>, then tap <strong>Lock Screen Time Settings</strong>.</li>
+    <li><strong>iOS 26:</strong> you also create the passcode from <strong>Settings &gt; Screen Time</strong>.</li>
+  </ul>
+  <p>
+    A passcode you know is still easy to type. If you want a real obstacle, ask someone you trust to
+    choose it and keep it.
+  </p>
+
+  <h2 id="instagram">What Instagram’s own settings do</h2>
+  <p>
+    Instagram has its own <strong>Sleep mode</strong>: from your profile, open the menu, then
+    <strong>Time Management</strong>. You choose the days and hours. During that time, notifications
+    stay quiet, your activity status shows it and direct messages get an automatic reply. It helps
+    with interruptions, but Meta doesn’t say the app closes.
+  </p>
+
+  <h2 id="hydravia">When the hour isn’t the problem</h2>
+  <p>
+    Fixed hours suit meals, work or bedtime. They help less with the reflex of opening Instagram
+    without thinking, at any moment of the day.
+  </p>
+  <p>
+    That reflex is why we made <a href="/en">Hydravia</a>. During your active hours, Instagram stays
+    locked until you drink a glass of water, then opens again until the next reminder, one to two
+    hours later. Once you reach your water goal, the lock rests until the next day.
+  </p>
+  <div class="table">
+    <table>
+      <thead>
+        <tr><th scope="col">You want…</th><th scope="col">Best fit</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">No Instagram from 1 PM to 2 PM</th><td>Your iPhone’s schedule</td></tr>
+        <tr><th scope="row">No Instagram at night</th><td>Your iPhone’s schedule: Hydravia locks nothing at night</td></tr>
+        <tr><th scope="row">30 minutes a day at most</th><td>Time Allowances or App Limits</td></tr>
+        <tr><th scope="row">Fewer Instagram notifications</th><td>Instagram’s Sleep mode</td></tr>
+        <tr><th scope="row">A regular pause, and more water</th><td>Hydravia</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Hydravia is free for locking one app, so Instagram alone, and needs iOS 26 or later. It takes
+    your word for it: the app doesn’t check that you drank. It’s a pause, not a prison.
+  </p>
+
+  <Fragment slot="sources">
+    <h2>Sources</h2>
+    <p>
+      iOS 27 steps followed on screen in December 2026, on iOS 27.2 in French and with an app other
+      than Instagram; the English menu names come from iOS itself. iOS 26 steps taken from Apple’s
+      guide.
+    </p>
+    <ul>
+      <li><a href="https://support.apple.com/guide/iphone/iphb0c7313c9/27/ios/27">Apple: Screen Time Schedules and Time Allowances, iOS 27</a></li>
+      <li><a href="https://support.apple.com/guide/iphone/iphb0c7313c9/26/ios/26">Apple: schedules with Screen Time, iOS 26</a></li>
+      <li><a href="https://support.apple.com/en-us/102677">Apple: change or reset your Screen Time passcode</a></li>
+      <li><a href="https://about.fb.com/news/2023/01/instagram-quiet-mode-manage-your-time-and-focus/">Meta: Instagram’s Sleep mode</a></li>
+    </ul>
+  </Fragment>
+</Guide>

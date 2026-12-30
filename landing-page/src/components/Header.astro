@@ -4,18 +4,18 @@ import { t, localePath, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  /** The page the language switch leads to: "" (home) when the current one
-   * has no translation. */
-  path?: string;
+  /** This page in the other language. Without one, the switch leads to that
+   * language's home page. */
+  otherHref?: string;
 }
-const { lang, path = '' } = Astro.props;
+const { lang } = Astro.props;
 const home = localePath(lang);
 
 // The language switch keeps the reader on the same page rather than dumping
 // them on the home page — important on the legal pages, which is where people
 // most often switch looking for a version they can read.
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
-const otherHref = localePath(other, path);
+const otherHref = Astro.props.otherHref ?? localePath(other);
 ---
 
 <header class="hdr">

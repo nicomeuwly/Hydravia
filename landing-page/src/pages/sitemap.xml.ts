@@ -7,8 +7,8 @@ import { GUIDES } from '../guides';
  * Sitemap generated from the route list rather than hand-maintained, so a new
  * page cannot be added and silently left out. Each entry declares its
  * alternates, which is how Google learns the two language versions are the
- * same page rather than duplicates. The guides exist in French only, so they
- * declare none.
+ * same page rather than duplicates. The guides have their own
+ * address in each language (see src/guides.ts).
  */
 const PAGES = ['', '/press', '/privacy', '/terms'] as const;
 
@@ -36,12 +36,26 @@ ${alternates}
     }),
   )
     .concat(
-      GUIDES.map(
-        (g) => `  <url>
-    <loc>${abs(g.path)}</loc>
-    <lastmod>${g.updated}</lastmod>
-  </url>`,
-      ),
+      GUIDES.flatMap((guide) => {
+        const versions = LANGS.flatMap((lang) => {
+          const page = guide[lang];
+          return page ? [{ lang, page }] : [];
+        });
+        const alternates =
+          versions.length > 1
+            ? versions.map(
+                (v) =>
+                  `    <xhtml:link rel="alternate" hreflang="${v.lang}" href="${abs(v.page.path)}"/>\n`,
+              )
+            : [];
+
+        return versions.map(
+          ({ page }) => `  <url>
+    <loc>${abs(page.path)}</loc>
+    <lastmod>${page.updated}</lastmod>
+${alternates.join('')}  </url>`,
+        );
+      }),
     )
     .join('\n');
 
