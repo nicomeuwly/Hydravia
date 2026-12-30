@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { t, type Lang } from '../i18n';
 import { APP_STORE_ID, APP_STORE_URL, CONTACT_EMAIL, LEGAL_ENTITY } from '../config';
+import Analytics from '@vercel/analytics/astro'
 
 interface Props {
   title: string;
@@ -93,6 +94,7 @@ const entity = {
     <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(entity)} is:inline />
+    <Analytics />
   </head>
   <body>
     <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>

@@ -54,8 +54,12 @@ export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
  */
 export const PRICES = { currency: 'EUR', monthly: 2.99, yearly: 19.99, lifetime: 39.99 } as const;
 
-/** Date shown on the legal pages. Update whenever their text changes. */
-export const LEGAL_UPDATED = '2026-11-06';
+/** Date shown on each legal page, by path. Update a page's date whenever its
+ * text changes, and only then. */
+export const LEGAL_UPDATED = {
+  '/privacy': '2026-12-30',
+  '/terms': '2026-11-06',
+} as const;
 
 /** When the home page's content last changed, for the sitemap. Update
  * whenever its copy or its screenshots change. */

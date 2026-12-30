@@ -8,12 +8,13 @@ import { HOME_UPDATED, LEGAL_UPDATED } from '../config';
  * alternates, which is how Google learns the two language versions are the
  * same page rather than duplicates.
  */
-const PAGES = ['', '/privacy', '/terms'];
+const PAGES = ['', '/privacy', '/terms'] as const;
 
 /** When each page's content last changed, not when the site was last built:
  * Google stops trusting `lastmod` when it moves without the page moving.
  * (No `priority`: Google ignores it.) */
-const lastmod = (path: string) => (path === '' ? HOME_UPDATED : LEGAL_UPDATED);
+const lastmod = (path: (typeof PAGES)[number]) =>
+  path === '' ? HOME_UPDATED : LEGAL_UPDATED[path];
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://www.hydravia.app');

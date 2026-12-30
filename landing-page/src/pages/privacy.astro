@@ -11,18 +11,18 @@ const lang = 'fr' as const;
   path="/privacy"
   heading="Politique de confidentialité"
   title="Politique de confidentialité · Hydravia"
-  description="Comment Hydravia traite tes données : historique local, position pour la météo, abonnements. Aucun compte, aucun traqueur."
+  description="Comment Hydravia traite tes données : historique local, position pour la météo, abonnements, statistiques du site. Aucun compte, aucun traqueur publicitaire."
 >
   <p>
     Hydravia est conçu pour fonctionner sans compte et sans serveur. L’essentiel de
     tes données ne quitte jamais ton téléphone. Cette page décrit précisément ce qui
     reste en local, les rares cas où une information est transmise à un tiers, et
-    pourquoi.
+    pourquoi. Elle couvre aussi ce site web, à la section 6.
   </p>
 
   <h2>1. Qui est responsable du traitement</h2>
   <p>
-    L’éditeur de l’application est {LEGAL_ENTITY}, à titre personnel, dont
+    L’éditeur de l’application et de ce site est {LEGAL_ENTITY}, à titre personnel, dont
     l’adresse est {LEGAL_ADDRESS}, Suisse. Pour toute question
     relative à tes données, écris à <ContactEmail />.
   </p>
@@ -101,15 +101,53 @@ const lang = 'fr' as const;
     nous sont transmis.
   </p>
 
-  <h2>6. Ce que nous ne faisons pas</h2>
+  <h2>6. Ce site web</h2>
+  <p>
+    Les sections 2 à 5 concernent l’application. Celle-ci concerne le site
+    www.hydravia.app, hébergé par <strong>Vercel Inc.</strong> (États-Unis). Comme pour
+    tout site, l’hébergeur reçoit ton adresse IP et l’adresse de la page demandée, sans
+    quoi il ne pourrait pas te l’envoyer.
+  </p>
+  <p>
+    Pour savoir combien de visites reçoit le site et d’où elles viennent, nous utilisons
+    <strong>Vercel Web Analytics</strong>. À chaque page vue, cet outil enregistre :
+  </p>
+  <ul>
+    <li>l’adresse de la page, la date et l’heure ;</li>
+    <li>la page web d’où tu viens, s’il y en a une ;</li>
+    <li>ta position approximative : pays, région et ville ;</li>
+    <li>ton type d’appareil, ton système et ton navigateur, avec leur version.</li>
+  </ul>
+  <p>
+    Cet outil ne dépose aucun cookie et n’enregistre rien sur ton appareil. Selon Vercel,
+    les visites sont comptées grâce à un identifiant calculé à partir de la requête, la
+    session est effacée après 24 heures, et les statistiques ne sont associées ni à une
+    personne ni à une adresse IP. Elles ne permettent pas de te suivre d’un site à
+    l’autre, et rien ne les relie à ton utilisation de l’application.
+  </p>
+  <p>
+    Ce traitement repose sur notre intérêt légitime à mesurer la fréquentation du site.
+    Les données peuvent être traitées aux États-Unis : Vercel déclare adhérer au
+    <em>Data Privacy Framework</em>, le cadre de protection des données convenu entre les
+    États-Unis et l’Union européenne, ainsi qu’à son équivalent suisse. Le détail figure
+    dans la
+    <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noopener noreferrer" target="_blank">documentation de Vercel</a>.
+  </p>
+  <p>
+    Pour ne pas figurer dans ces statistiques, tu peux utiliser un bloqueur de contenu :
+    le site fonctionne de la même façon sans cet outil.
+  </p>
+
+  <h2>7. Ce que nous ne faisons pas</h2>
   <ul>
     <li>Aucun compte utilisateur, donc aucun email ni mot de passe collecté.</li>
-    <li>Aucun traqueur publicitaire, aucun SDK d’analytics comportemental.</li>
+    <li>Aucun traqueur publicitaire, ni dans l’application ni sur ce site.</li>
+    <li>Aucun outil de mesure d’audience dans l’application.</li>
     <li>Aucune revente ni partage de données à des fins commerciales.</li>
     <li>Aucun profilage publicitaire, et aucun suivi entre applications.</li>
   </ul>
 
-  <h2>7. Récapitulatif des destinataires</h2>
+  <h2>8. Récapitulatif des destinataires</h2>
   <table>
     <thead>
       <tr>
@@ -129,16 +167,22 @@ const lang = 'fr' as const;
         <td>Données de paiement et d’abonnement</td>
         <td>Seulement lors d’un achat ou d’une restauration</td>
       </tr>
+      <tr>
+        <td>Vercel</td>
+        <td>Adresse IP, page vue, provenance, position approximative, type d’appareil</td>
+        <td>Seulement quand tu visites ce site web</td>
+      </tr>
     </tbody>
   </table>
 
-  <h2>8. Tes droits</h2>
+  <h2>9. Tes droits</h2>
   <p>
-    Le RGPD te donne un droit d’accès, de rectification, d’effacement, de limitation
-    et de portabilité sur tes données personnelles. Comme Hydravia ne détient aucune
-    base de données te concernant, l’essentiel de ces droits s’exerce directement
-    depuis ton téléphone : tes données sont sur ton appareil, et tu peux les
-    consulter ou les supprimer à tout moment.
+    Le RGPD te donne un droit d’accès, de rectification, d’effacement, de limitation,
+    d’opposition et de portabilité sur tes données personnelles. Pour l’application,
+    comme Hydravia ne détient aucune base de données te concernant, l’essentiel de ces
+    droits s’exerce directement depuis ton téléphone : tes données sont sur ton
+    appareil, et tu peux les consulter ou les supprimer à tout moment. Pour le site, les
+    statistiques ne nous permettent pas de savoir quelles visites sont les tiennes.
   </p>
   <p>
     Pour toute demande concernant tes données, écris à
@@ -147,15 +191,15 @@ const lang = 'fr' as const;
     de ton pays.
   </p>
 
-  <h2>9. Enfants</h2>
+  <h2>10. Enfants</h2>
   <p>
     Hydravia ne s’adresse pas aux enfants de moins de 13 ans et ne collecte pas
     sciemment leurs données.
   </p>
 
-  <h2>10. Modifications</h2>
+  <h2>11. Modifications</h2>
   <p>
-    Cette politique peut évoluer si l’application change. La date de dernière mise à
+    Cette politique peut évoluer si l’application ou ce site change. La date de dernière mise à
     jour figure en haut de cette page ; en cas de changement significatif, nous
     l’indiquerons dans l’application.
   </p>

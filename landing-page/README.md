@@ -73,6 +73,11 @@ source rather than boilerplate. In particular:
 - Coordinates *are* sent to Open-Meteo when location is granted, and the
   purchase receipt *is* sent to RevenueCat. "Nothing leaves your phone" would be
   false, so the privacy policy says exactly what goes where, in a table.
+- The website section covers Vercel, which hosts the site and counts its visits
+  (Vercel Web Analytics, added in `src/layouts/Base.astro`): page views only.
+  Its script sets no cookie and stores nothing on the device as long as the
+  site never calls `identify` or `group`. Sending custom events or adding
+  another tool means updating that section.
 - The Screen Time section states that Hydravia cannot read usage statistics,
   which is a property of Apple's Family Controls sandbox.
 - The terms carry Apple's required auto-renewing-subscription disclosures
@@ -111,6 +116,12 @@ change the other.
 Space Grotesk is self-hosted in `public/fonts/` — the same face the app uses.
 Serving it ourselves avoids a third-party request (and therefore a consent
 banner for a font).
+
+## Dependencies
+
+`overrides` in `package.json` gives `svgo` (which Astro installs and this site
+doesn't use) patched versions of three packages. Remove it once `npm audit`
+stays clean without it.
 
 ## Deploying
 

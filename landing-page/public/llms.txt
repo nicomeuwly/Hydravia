@@ -1,6 +1,6 @@
 # Hydravia
 
-> Hydravia is an iPhone and Apple Watch app (iOS 26, watchOS 26) that gets people to drink water. When a hydration reminder lands, the apps the user picked are locked through Apple's Screen Time; drinking the suggested dose (a short in-app ritual) unlocks them. Free to start; Hydravia Pro is €2.99 a month, €19.99 a year or €39.99 once, with a 7-day trial on subscriptions. Data stays on the device: no account, no tracker. Made in Cugy (Fribourg), Switzerland, by Nicolas Meuwly. Contact: contact@hydravia.app
+> Hydravia is an iPhone and Apple Watch app (iOS 26, watchOS 26) that gets people to drink water. When a hydration reminder lands, the apps the user picked are locked through Apple's Screen Time; drinking the suggested dose (a short in-app ritual) unlocks them. Free to start; Hydravia Pro is €2.99 a month, €19.99 a year or €39.99 once, with a 7-day trial on subscriptions. The app keeps its data on the device: no account, no tracker. Made in Cugy (Fribourg), Switzerland, by Nicolas Meuwly. Contact: contact@hydravia.app
 
 French is the main language; every page has an English version.
 
