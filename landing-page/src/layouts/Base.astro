@@ -94,7 +94,15 @@ const entity = {
     <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(entity)} is:inline />
-    <Analytics />
+    <!-- Vercel's standard addresses, instead of the project-specific ones it
+         injects at build time: content blockers know these, and the privacy
+         policy (section 6) tells visitors they can opt out that way. -->
+    <Analytics
+      scriptSrc="/_vercel/insights/script.js"
+      viewEndpoint="/_vercel/insights/view"
+      eventEndpoint="/_vercel/insights/event"
+      sessionEndpoint="/_vercel/insights/session"
+    />
   </head>
   <body>
     <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>

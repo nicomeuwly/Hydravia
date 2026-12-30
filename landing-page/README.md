@@ -76,7 +76,9 @@ source rather than boilerplate. In particular:
 - The website section covers Vercel, which hosts the site and counts its visits
   (Vercel Web Analytics, added in `src/layouts/Base.astro`): page views only.
   Its script sets no cookie and stores nothing on the device as long as the
-  site never calls `identify` or `group`. Sending custom events or adding
+  site never calls `identify` or `group`. It is served from Vercel's standard
+  address so that content blockers recognise it, which is the opt-out the
+  policy describes. Sending custom events or adding
   another tool means updating that section.
 - The Screen Time section states that Hydravia cannot read usage statistics,
   which is a property of Apple's Family Controls sandbox.
